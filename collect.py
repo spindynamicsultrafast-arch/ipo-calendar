@@ -6,6 +6,7 @@ OpenDART 키가 .env(DART_API_KEY) 에 있으면 청약일·납입일을 증권�
 
 사용: python collect.py
 """
+import base64
 import datetime as dt
 import json
 import os
@@ -369,6 +370,18 @@ def kind_listing(html=None):
     return out
 
 
+def kind_fallback(path, b64, today):
+    """거래소가 GitHub 러너를 403 으로 막음 (2026-11-29~). PC 예약 작업이 받아 넘긴 표(base64 JSON)가 있으면 path 에 남기고,
+    없으면(새벽 정기 실행) path 의 지난 표를 씀. 3일 넘게 묵었으면 대조 못 한 걸로 침."""
+    rows = json.loads(base64.b64decode(b64)) if b64 else None
+    if rows:
+        json.dump({"at": today, "rows": rows}, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    d = json.load(open(path, encoding="utf-8"))
+    if (dt.date.fromisoformat(today) - dt.date.fromisoformat(d["at"])).days > 3:
+        raise ValueError(f"PC 가 넘긴 표가 {d['at']} 것")
+    return d["rows"]
+
+
 def kind_key(name, kl, names):
     """38 이름 -> 거래소 목록 키. 거래소는 긴 이름을 줄여 씀 (하나에어로다이내믹스 -> 하나에어로, 2026-11-20).
     앞부분 일치는 후보가 하나이고, 그 약칭으로 시작하는 38 종목도 하나일 때만."""
@@ -386,7 +399,7 @@ def kind_check(recs, kl, today):
         k = kl.get(kind_key(r["name"], kl, names))
         if not k or k == r["listing"] or r["status"] == "철회" or max(k, r["listing"] or "") < today:
             continue
-        if r["listing"]:
+        if r["listing"] and "스팩" not in r["name"]:  # 스팩은 달력에 없음, 값만 맞추고 경고는 안 냄
             out.append(f"{r['name']}: 상장일이 38({r['listing']})과 거래소({k})가 다름 — 거래소 값으로 씀")
         r["listing"] = k
     return out
@@ -461,6 +474,10 @@ def main():
 
     recs = {}
     rows = list_rows(get(f"{BASE}/html/fund/index.htm?o=k"))
+    list_dead = not rows
+    if list_dead:  # 목록만 잘려 오고 상세는 정상인 장애 (2026-11-30, 반나절): 지난 수집의 종목 번호로 상세만 갱신. 새 종목은 못 잡음
+        p = os.path.join(DATA, "ipos.json")
+        rows = [(no, r["name"]) for no, r in json.load(open(p, encoding="utf-8")).items()] if os.path.exists(p) else []
     parsed = 0
     for no, name in rows:
         rec = parse_detail(get(f"{BASE}/html/fund/?o=v&no={no}"))
@@ -493,13 +510,17 @@ def main():
         for rec in recs.values():
             rec["dart"] = "no_key"
 
-    soon = [r["name"] for r in recs.values() if grade(r) in ("A", "B")
+    soon = [r["name"] for r in recs.values() if grade(r) in ("A", "B") and "스팩" not in r["name"]
             and today.isoformat() <= (r["listing"] or "") <= (today + dt.timedelta(days=7)).isoformat()]
     try:
-        kl = kind_listing()
+        try:
+            kl = kind_listing()
+            if not kl:
+                raise ValueError("0행")
+        except Exception as e:  # noqa: BLE001
+            print("KIND 직접 접속 실패, PC 가 넘긴 표로 대조:", e)
+            kl = kind_fallback(os.path.join(DATA, "kind.json"), os.environ.get("KIND_B64"), today.isoformat())
         kind_warns = kind_check(recs, kl, today.isoformat())
-        if not kl:
-            raise ValueError("0행")
     except Exception as e:  # 거래소 사이트가 막혀도 수집은 계속. 곧 상장하는 A/B 가 있을 때만 알림
         print("KIND 상장일 대조 실패:", e)
         kind_warns = [f"거래소 상장일 대조 못 함 (곧 상장: {', '.join(soon)})"] if soon else []
@@ -507,6 +528,8 @@ def main():
     path = os.path.join(DATA, "ipos.json")
     old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
     kind_warns += carry_withdrawn(old, recs, keep_from, filers)
+    if list_dead:
+        kind_warns.append("38 목록 페이지가 비어 지난 목록으로 갱신함 (새 종목은 못 잡음)")
     for r in recs.values() if filers else ():  # 38 이 공모가를 늦게 올림 vs 철회: 청약 3일 전부터 DART 확정 공시로 가린다
         if (r["status"] == "예정" and r.get("sub_start")
                 and (today + dt.timedelta(days=3)).isoformat() >= r["sub_start"] and today.isoformat() <= r["sub_end"]):
@@ -558,4 +581,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--kind" in sys.argv:  # PC 예약 작업(IPO-collect)용: 거래소 표를 base64 로 출력 -> gh workflow run -f kind=...
+        print(base64.b64encode(json.dumps(kind_listing(), ensure_ascii=False).encode()).decode())
+    else:
+        main()

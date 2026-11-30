@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "47 11 * * *"  # 매일 20:47 KST 한 번 (정각은 GitHub 이 몰려 몇 시간 밀림): 낮에 나온 결과를 다음 날 07:30 카톡 전에 받아 둠 (밀려도 새벽엔 끝남)
   workflow_dispatch:
+    inputs:
+      kind:  # 거래소 KIND 가 GitHub 러너를 403 으로 막아서(2026-11-29~) PC 예약 작업이 받아 넘김
+        description: "거래소 상장일 표 (python collect.py --kind 출력, base64)"
+        required: false
   push:  # 화면 고치고 푸시하면 바로 배포. 봇의 "update" 푸시는 GITHUB_TOKEN 이라 다시 안 돌림 (루프 없음)
     branches: [main]
     paths: [calendar.html]
@@ -20,6 +24,7 @@ jobs:
     env:
       TZ: Asia/Seoul
       DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      KIND_B64: ${{ inputs.kind }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
