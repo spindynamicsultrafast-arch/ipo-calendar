@@ -370,15 +370,14 @@ def kind_listing(html=None):
     return out
 
 
-def kind_fallback(path, b64, today):
-    """거래소가 GitHub 러너를 403 으로 막음 (2026-11-29~). PC 예약 작업이 받아 넘긴 표(base64 JSON)가 있으면 path 에 남기고,
-    없으면(새벽 정기 실행) path 의 지난 표를 씀. 3일 넘게 묵었으면 대조 못 한 걸로 침."""
-    rows = json.loads(base64.b64decode(b64)) if b64 else None
+def kind_fallback(path, rows, today):
+    """거래소가 GitHub 러너를 일곱 번에 한 번꼴로 403 으로 막음 (2026-11-17~). 이번에 받은 표(직접 접속 또는 PC 가 넘긴 것)가
+    있으면 path 에 남기고, 없으면 path 의 지난 표를 씀. 3일 넘게 묵었으면 대조 못 한 걸로 침."""
     if rows:
         json.dump({"at": today, "rows": rows}, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     d = json.load(open(path, encoding="utf-8"))
     if (dt.date.fromisoformat(today) - dt.date.fromisoformat(d["at"])).days > 3:
-        raise ValueError(f"PC 가 넘긴 표가 {d['at']} 것")
+        raise ValueError(f"남은 거래소 표가 {d['at']} 것")
     return d["rows"]
 
 
@@ -514,12 +513,11 @@ def main():
             and today.isoformat() <= (r["listing"] or "") <= (today + dt.timedelta(days=7)).isoformat()]
     try:
         try:
-            kl = kind_listing()
-            if not kl:
-                raise ValueError("0행")
+            rows = kind_listing()
         except Exception as e:  # noqa: BLE001
-            print("KIND 직접 접속 실패, PC 가 넘긴 표로 대조:", e)
-            kl = kind_fallback(os.path.join(DATA, "kind.json"), os.environ.get("KIND_B64"), today.isoformat())
+            print("KIND 직접 접속 실패, PC 가 넘긴 표나 지난 표로 대조:", e)
+            rows = json.loads(base64.b64decode(os.environ.get("KIND_B64") or "") or "null")
+        kl = kind_fallback(os.path.join(DATA, "kind.json"), rows, today.isoformat())
         kind_warns = kind_check(recs, kl, today.isoformat())
     except Exception as e:  # 거래소 사이트가 막혀도 수집은 계속. 곧 상장하는 A/B 가 있을 때만 알림
         print("KIND 상장일 대조 실패:", e)

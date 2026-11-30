@@ -115,12 +115,11 @@ names = {"하나에어로다이내믹스", "에이비씨", "에이디이"}
 assert collect.kind_key("하나에어로다이내믹스", kl2, names) == "하나에어로"
 assert collect.kind_key("에이비씨", kl2, names) is None  # '에이' 로 시작하는 38 종목이 둘
 assert collect.kind_key("딴회사", kl2, names) is None
-# 거래소가 러너를 막을 때: PC 가 넘긴 표를 남기고, 없으면 남은 표, 3일 넘으면 실패
-import base64, json, tempfile
+# 거래소가 러너를 막을 때: 받은 표를 남기고, 못 받으면 남은 표, 3일 넘으면 실패
+import tempfile
 kp = os.path.join(tempfile.mkdtemp(), "kind.json")
-b64 = base64.b64encode(json.dumps(kl, ensure_ascii=False).encode()).decode()
-assert collect.kind_fallback(kp, b64, "2026-11-30") == kl
-assert collect.kind_fallback(kp, "", "2026-12-03") == kl  # 새벽 실행: 입력 없음 -> 남은 표
+assert collect.kind_fallback(kp, kl, "2026-11-30") == kl
+assert collect.kind_fallback(kp, None, "2026-12-03") == kl  # 403 인데 PC 표도 없음 -> 남은 표
 try:
     collect.kind_fallback(kp, None, "2026-12-04")
     raise SystemExit("묵은 표를 그냥 씀")
