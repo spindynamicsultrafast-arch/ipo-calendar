@@ -110,6 +110,31 @@ def list_rows(html):
     return [(no, name.strip()) for no, name in re.findall(pat, html)]
 
 
+def result_rows(html):
+    """38 수요예측결과 표(o=r1) -> {no: {price, inst_ratio, lockup_pct, underwriter}}. 상세가 안 열리거나 덜 올라왔을 때 등급 숫자 보완용."""
+    out = {}
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S):
+        no = re.search(r"o=v&(?:amp;)?no=(\d+)", tr)
+        c = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>|&nbsp;", " ", x)).strip() for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, flags=re.S)]
+        # 기업명, 예측일, 희망가, 공모가, 공모금액, 기관경쟁률(':1' 붙거나 안 붙음), 확약('-' 는 모름), 주간사
+        if no and len(c) == 8 and re.fullmatch(r"\d{4}\.\d{2}\.\d{2}", c[1]):
+            n = lambda s, pat: num(m.group(1)) if (m := re.fullmatch(pat, s)) else None
+            out[no.group(1)] = {"price": n(c[3], r"([\d,]+)"), "inst_ratio": n(c[5], r"([\d,]+(?:\.\d+)?)(?::1)?"),
+                                "lockup_pct": n(c[6], r"([\d.]+)%"), "underwriter": c[7] or None}
+    return out
+
+
+def fill_result(rec, row):
+    """rec 의 빈 칸만 수요예측결과 표로 채움 (있는 값은 안 건드림) -> 채운 칸 이름들."""
+    if rec.get("status") not in ("예정", "확정"):  # 철회·사라짐은 되살리지 않음
+        return []
+    got = [k for k in ("price", "inst_ratio", "lockup_pct", "underwriter") if rec.get(k) is None and row.get(k) is not None]
+    rec.update({k: row[k] for k in got})
+    if rec.get("price"):
+        rec["status"] = "확정"
+    return got
+
+
 def ohlc(code, day):
     """네이버 일봉에서 그 날짜의 시가·고가·저가·종가."""
     x = get(f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=300&requestType=0", "euc-kr")
@@ -477,15 +502,34 @@ def main():
     if list_dead:  # 목록만 잘려 오고 상세는 정상인 장애 (2026-11-30, 반나절): 지난 수집의 종목 번호로 상세만 갱신. 새 종목은 못 잡음
         p = os.path.join(DATA, "ipos.json")
         rows = [(no, r["name"]) for no, r in json.load(open(p, encoding="utf-8")).items()] if os.path.exists(p) else []
-    parsed = 0
+    p = os.path.join(DATA, "ipos.json")
+    prev = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    try:
+        results = result_rows(get(f"{BASE}/html/fund/index.htm?o=r1"))
+    except Exception as e:  # noqa: BLE001 보완용이라 없어도 수집은 함
+        print("38 수요예측결과 표 실패:", e)
+        results = {}
+    parsed, failed = 0, []
     for no, name in rows:
-        rec = parse_detail(get(f"{BASE}/html/fund/?o=v&no={no}"))
+        try:
+            rec = parse_detail(get(f"{BASE}/html/fund/?o=v&no={no}"))
+        except OSError as e:  # 상세 하나 때문에 전체가 옛 달력이 되지 않게: 지난 기록 + 수요예측결과 표로
+            failed.append(name)
+            print("38 상세 실패:", name, e)
+            if len(failed) * 2 > len(rows):
+                sys.exit(f"38 상세가 절반 넘게 안 열림 ({len(failed)}/{len(rows)})")
+            if no in prev and (prev[no].get("sub_end") or "") >= keep_from:
+                recs[no] = dict(prev[no])
+                fill_result(recs[no], results.get(no, {}))
+            continue
         time.sleep(0.5)  # 사이트 부담 줄이기
         parsed += bool(rec["sub_end"])
         if not rec["sub_end"] or rec["sub_end"] < keep_from:
             continue
         rec.update(name=name, no=no, source=f"{BASE}/html/fund/?o=v&no={no}",
                    fetched_at=dt.datetime.now().isoformat(timespec="seconds"))
+        if got := fill_result(rec, results.get(no, {})):
+            print("수요예측결과 표로 채움:", name, got)
         recs[no] = rec
     # 38 구조가 바뀌면 빈 결과로 덮고 초록불로 끝남 → 저장 전에 실패로 멈춰 기존 데이터 보존 + Actions 실패 메일
     # 목록엔 지난 종목도 늘 남아 있어서 정상일 때 0건은 사실상 없음
@@ -526,6 +570,8 @@ def main():
     path = os.path.join(DATA, "ipos.json")
     old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
     kind_warns += carry_withdrawn(old, recs, keep_from, filers)
+    if failed:
+        kind_warns.append(f"38 상세가 안 열려 지난 기록으로 둠 (새 종목이면 빠짐): {', '.join(failed)}")
     if list_dead:
         kind_warns.append("38 목록 페이지가 비어 지난 목록으로 갱신함 (새 종목은 못 잡음)")
     for r in recs.values() if filers else ():  # 38 이 공모가를 늦게 올림 vs 철회: 청약 3일 전부터 DART 확정 공시로 가린다

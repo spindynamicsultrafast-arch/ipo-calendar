@@ -164,3 +164,18 @@ assert collect.grade(rs["1"]) is None and collect.grade(rs["0"]) == "철회"
 assert len(ws) == 1 and "모름" in ws[0] and "확인 필요" in ws[0], ws
 collect.withdrawn = _w
 print("vanished ok")
+
+# 38 수요예측결과 표로 보완
+_row = ("<tr><td><a href='./?o=v&amp;no={}&amp;l=&amp;page=1'>x</a></td><td>2026.11.20</td><td>13,000~16,500&nbsp;</td>"
+        "<td>{}</td><td> 28,050 </td><td>{}</td><td>{}</td><td>신영증권</td></tr>")
+_rr = collect.result_rows(_row.format(1, "16,500", "933.57:1", "1.78%") + _row.format(2, "7,000", "187.10", "-") + _row.format(3, "-", "", "-"))
+assert _rr["1"] == {"price": 16500, "inst_ratio": 933.57, "lockup_pct": 1.78, "underwriter": "신영증권"}, _rr
+assert _rr["2"]["inst_ratio"] == 187.1 and _rr["2"]["lockup_pct"] is None and _rr["3"]["price"] is None and _rr["3"]["inst_ratio"] is None
+_e = dict.fromkeys(("price", "inst_ratio", "lockup_pct", "underwriter"), None)
+_a = {**_e, "status": "예정", "underwriter": "KB증권"}
+assert collect.fill_result(_a, _rr["1"]) == ["price", "inst_ratio", "lockup_pct"] and _a["status"] == "확정" and _a["underwriter"] == "KB증권"
+_a = {**_e, "status": "철회"}
+assert collect.fill_result(_a, _rr["1"]) == [] and _a["price"] is None
+_a = {**_e, "status": "예정"}
+assert collect.fill_result(_a, {}) == [] and _a["status"] == "예정"
+print("result ok")

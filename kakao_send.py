@@ -251,19 +251,32 @@ def focus(hwnd, target=None):
     return u32.GetForegroundWindow() == hwnd and (target is None or g.focus == target)
 
 
+def pid(hwnd):
+    p = W.DWORD()
+    u32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
+    return p.value
+
+
 def key(*vks):
+    # 카톡이 앞이 아니면 안 누름: 2026-12-01 카톡 재시작 중 키가 Chrome 으로 들어감. 방 이름·사진이 엉뚱한 데 붙고 Enter 까지 갈 수 있음
+    main = u32.FindWindowW(None, "카카오톡")
+    if not main or pid(u32.GetForegroundWindow()) != pid(main):
+        sys.exit("카톡 창이 앞이 아님. 키 안 누름")
+    ext = lambda v: 1 if v in (0x23, 0x24) else 0  # Home·End 는 확장키 표시가 없으면 숫자패드로 먹어 Shift+End 선택이 안 됨 (2026-12-01)
     for v in vks:
-        u32.keybd_event(v, 0, 0, 0)
+        u32.keybd_event(v, 0, ext(v), 0)
     for v in reversed(vks):
-        u32.keybd_event(v, 0, 2, 0)
+        u32.keybd_event(v, 0, 2 | ext(v), 0)
     time.sleep(0.5)
 
 
-def open_room(name):
+def open_room(name, tries=2):
+    """방 창을 연다. 검색이 가끔 헛나가서(2026-12-01) 한 번 더 찾는다. 보내기 전이라 다시 해도 중복 전송 없음."""
     hwnd = u32.FindWindowW(None, name)
     if not hwnd:
         main = u32.FindWindowW(None, "카카오톡")
-        ok = bool(main) and focus(main)
+        # 숨은 창은 억지로 띄우지 않고 exe 로 되살림
+        ok = bool(main) and bool(u32.IsWindowVisible(main)) and focus(main)
         if not ok and os.path.exists(KAKAO_EXE):
             # 꺼져 있거나 트레이에 숨어 있으면 exe 를 다시 실행 (이미 떠 있으면 창이 다시 나옴). 자동 로그인 켜져 있어야 함
             # 창이 뜬 직후엔 앞으로 못 가져와서, 될 때까지 다시 시도 (2026-11-27 재부팅 뒤 실패, 1분 넘게 걸림)
@@ -271,10 +284,13 @@ def open_room(name):
             for _ in range(60):
                 time.sleep(3)
                 main = u32.FindWindowW(None, "카카오톡")
-                if main and focus(main):
-                    ok = True
+                if main and u32.IsWindowVisible(main) and focus(main):
                     time.sleep(10)  # 막 켜면 채팅 목록 로딩 전에 검색하면 방을 못 찾음 (2026-11-27)
-                    break
+                    # 켜지는 동안의 로그인 창도 제목이 '카카오톡'. 그새 진짜 창으로 바뀌므로 다시 찾음
+                    main = u32.FindWindowW(None, "카카오톡")
+                    ok = bool(main) and bool(u32.IsWindowVisible(main)) and focus(main)
+                    if ok:
+                        break
         if not ok:
             sys.exit("카카오톡 메인 창을 앞으로 못 띄움. 키 안 누름")
         # 채팅 탭 클릭 → Ctrl+F 방 이름 검색 → 첫 결과 Enter. 엉뚱한 방이 열려도 아래 제목 확인에서 멈춤
@@ -282,6 +298,8 @@ def open_room(name):
         # ponytail: 채팅 탭 아이콘 위치 고정값(창 왼쪽 위 기준, DPI 비인식 좌표). 카톡 화면 바뀌면 다시 잼
         r = W.RECT()
         u32.GetWindowRect(main, ctypes.byref(r))
+        if u32.GetForegroundWindow() != main:
+            sys.exit("카톡 창이 앞이 아님. 클릭 안 함")
         u32.SetCursorPos(r.left + 31, r.top + 116)
         u32.mouse_event(2, 0, 0, 0, 0); u32.mouse_event(4, 0, 0, 0, 0)
         time.sleep(1)
@@ -291,10 +309,16 @@ def open_room(name):
         key(0x11, 0x56)
         time.sleep(1.2)
         key(0x0D)
-        time.sleep(1.5)
-        focus(main); key(0x1B)  # 검색어 지우기 (빈 검색칸에서 Esc 는 메인 창을 숨김)
+        for _ in range(20):  # 창이 뜰 때까지 최대 10초
+            time.sleep(0.5)
+            if u32.FindWindowW(None, name):
+                break
+        if focus(main):  # 못 앞으로 가져왔는데 Esc 를 누르면 방금 연 방이 닫힘
+            key(0x1B)  # 검색어 지우기 (빈 검색칸에서 Esc 는 메인 창을 숨김)
         hwnd = u32.FindWindowW(None, name)
     edit = hwnd and u32.FindWindowExW(hwnd, None, "RICHEDIT50W", None)
+    if not edit and tries > 1:
+        return open_room(name, tries - 1)
     if not edit:
         sys.exit(f"'{name}' 채팅방 창이 없음. 안 보냄")
     return hwnd, edit
