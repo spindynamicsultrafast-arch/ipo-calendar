@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     env:
       TZ: Asia/Seoul
       DART_API_KEY: ${{ secrets.DART_API_KEY }}
@@ -36,12 +36,34 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data calendar.html
-          git diff --cached --quiet || (git commit -m "update $(date +%F)" && git push)
+          for i in 1 2 3; do
+            git add data calendar.html
+            git diff --cached --quiet && exit 0
+            git commit -m "update $(date +%F)"
+            git push && exit 0
+            # 도는 사이 다른 커밋이 올라옴: 최신 위에서 수집부터 다시 (데이터 파일을 섞어 합치면 깨질 수 있음)
+            [ $i = 3 ] && exit 1
+            git fetch origin main && git reset --hard origin/main
+            python collect.py
+          done
       - name: 페이지 만들기
         run: |
           mkdir -p _site
           { echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'; cat calendar.html; } > _site/index.html
       - uses: actions/upload-pages-artifact@v3
+      # 올린 지 1초 안에 찾으면 가끔 "No artifacts named github-pages" 로 실패 (2026-11-21~30 배포 실패 7건 모두). 먼저 쉬고, 그래도 안 되면 두 번 더
+      - run: sleep 20
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 180
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4

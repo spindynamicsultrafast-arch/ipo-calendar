@@ -18,4 +18,28 @@ assert not _h("2026-12-15", True) and not _h("2026-12-21", False)
 _it.append({"grade": "B", "sub_start": "2026-12-10", "sub_end": "2026-12-11", "listing": None, "refund": None})
 assert _h("2026-12-10", False) and not _h("2026-12-10", True)
 kakao_send.is_open = _o
+
+# 방 나누기: 주관·공동주관 중 하나라도 목록에 있으면 --to 방, 아니면 KAKAO_ALT 방
+os.environ["KAKAO_BROKERS"], os.environ["KAKAO_ALT"], kakao_send.ALERT_TO = "NH,한국투자,KB,DB", "따로", "나"
+_u = [{"name": n, "underwriter": n} for n in ("신영증권", "IBK투자증권", "NH투자증권", "신영증권,한국투자증권", "BNK투자증권, KB증권", "DB증권", "")]
+_t = {r: [i["name"] for i in its] for r, its in kakao_send.targets("가;나다", _u)}
+assert _t["따로"] == ["신영증권", "IBK투자증권", ""], _t
+assert _t["가"] == _t["나다"] == ["NH투자증권", "신영증권,한국투자증권", "BNK투자증권, KB증권", "DB증권"], _t
+assert kakao_send.targets("나", _u) == [("나", _u)]
+# 한 방이 실패해도 다른 방엔 보냄
+_sent, _argv = [], sys.argv
+def _send(name, png, msg):
+    if name == "가":
+        sys.exit("가 실패")
+    _sent.append(name)
+kakao_send.page_items = lambda: [{"name": n, "underwriter": n, "grade": "B", "sub_start": "2026-12-02", "sub_end": "2026-12-02",
+                                  "refund": None, "listing": None} for n in ("신영증권", "KB증권")]
+kakao_send.send, kakao_send.shot, kakao_send.is_open = _send, lambda *a: "x.png", lambda d: True
+sys.argv = ["x", "--to", "가", "--at9", "--date", "2026-12-02"]
+try:
+    kakao_send.main()
+    raise AssertionError("실패를 삼킴")
+except SystemExit as e:
+    assert e.code == "가 실패" and _sent == ["따로"]
+sys.argv = _argv
 print("kakao schedule ok")

@@ -314,7 +314,9 @@ dd { margin: 0; min-width: 0; }
 <script>
 (() => {
   const data = JSON.parse(document.getElementById('ipo-data').textContent);
-  const items = data.items;
+  // ?only=이름|이름 : 카톡을 방마다 나눠 보낼 때 그 종목만 (kakao_send.targets)
+  const only = new URLSearchParams(location.search).get('only');
+  const items = only === null ? data.items : data.items.filter(it => only.split('|').includes(it.name));
   if (matchMedia('(max-width: 640px)').matches) document.querySelectorAll('details.fold').forEach(d => { d.open = false; });  // 모바일: 이번 주 일정만 펼침
   const fkey = g => ['A', 'B', 'C'].includes(g) ? g : 'none';  // 철회는 '평가 전' 필터를 따라감
   const off = new Set(['C', 'none']);  // 꺼진 등급 (달력 첫 그리기 전에 선언돼야 함). 저장 안 함: 열 때마다 A·B 만

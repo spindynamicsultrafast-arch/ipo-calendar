@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from ctypes import wintypes as W
 
@@ -99,7 +100,7 @@ def is_open(d):
 
 
 def page_data():
-    html = urllib.request.urlopen(URL, timeout=20).read().decode("utf-8")
+    html = urllib.request.urlopen(f"{URL}?t={int(time.time())}", timeout=20).read().decode("utf-8")
     return json.loads(re.search(r'<script id="ipo-data" type="application/json">(.*?)</script>', html, re.S)
                       .group(1).replace("<\\/", "</"))
 
@@ -131,9 +132,27 @@ def floor_px(price):
     return -(-x // (10 * t)) * t
 
 
-def sell_msg(day):
+def ours(it, brokers):
+    """주관·공동주관·인수단(38 주간사 칸에 다 들어옴) 중 하나라도 brokers(이름 앞부분)에 드나."""
+    return any(u.strip().startswith(tuple(brokers)) for u in (it.get("underwriter") or "").split(","))
+
+
+def targets(to, items):
+    """[(방, 그 방에 보낼 종목)]. 주관사가 KAKAO_BROKERS 에 있으면 --to 방들, 아니면 KAKAO_ALT 방.
+    방·증권사 이름은 .env 에 (public 저장소에 안 올림). 나와의 채팅으로 시험할 땐 안 나눔."""
+    if to == ALERT_TO:
+        return [(to, items)]
+    brokers = [b.strip() for b in os.environ.get("KAKAO_BROKERS", "").split(",") if b.strip()]
+    alt = os.environ.get("KAKAO_ALT")
+    if not brokers or not alt:  # 빠진 채 보내면 전부 엉뚱한 방으로 감
+        sys.exit(".env 에 KAKAO_BROKERS 나 KAKAO_ALT 가 없음. 안 보냄")
+    mine = [it for it in items if ours(it, brokers)]
+    return [(r, mine) for r in to.split(";")] + [(alt, [it for it in items if not ours(it, brokers)])]
+
+
+def sell_msg(day, items=None):
     """08:45 알림 글. 오늘 A/B 상장이 없으면 None."""
-    its = [it for it in page_items() if it.get("grade") in SHOW and it.get("listing") == day and it.get("price")]
+    its = [it for it in (page_items() if items is None else items) if it.get("grade") in SHOW and it.get("listing") == day and it.get("price")]
     if not its:
         return None
     rows = [f"{it['name']} · {', '.join(u.strip() for u in (it.get('underwriter') or '').split(','))}\r\n"
@@ -174,11 +193,15 @@ def has_events(day, week=False, at9=False, items=None):
                                or (it.get("listing") and settle(it["listing"]) == day) for it in ab)
 
 
-def shot(day, card=1):
+def shot(day, card=1, only=None):
     """헤드리스 크롬으로 ?card=1|today|week 화면을 찍고 배경 여백을 잘라 PNG 경로를 돌려준다."""
     out = os.path.join(tempfile.gettempdir(), f"ipo_{day}.png")
+    # 나눠 보낼 때 그 방 종목만 (달력의 ?only=). 지난 지 2주 넘은 건 사진에 안 나오니 주소에서 뺌
+    old = (dt.date.fromisoformat(day) - dt.timedelta(days=14)).isoformat()
+    q = "" if only is None else "&only=" + urllib.parse.quote("|".join(
+        it["name"] for it in only if (it.get("listing") or it.get("sub_end") or "9") >= old))
     subprocess.run([CHROME, "--headless=new", "--hide-scrollbars", "--force-device-scale-factor=2",
-                    "--window-size=600,1600", f"--screenshot={out}", f"{URL}?card={card}&day={day}&t={int(time.time())}"],
+                    "--window-size=600,1600", f"--screenshot={out}", f"{URL}?card={card}&day={day}{q}&t={int(time.time())}"],
                    check=True, capture_output=True, timeout=60)
     img = Image.open(out).convert("RGB")
     bg = Image.new("RGB", img.size, img.getpixel((2, 2)))
@@ -293,33 +316,46 @@ def main():
         print(f"{day}: 휴장일, 안 보냄")
         return
     today = "--today" in args  # 08:45 알림: A/B 상장이 있는 날만, 사진 뒤에 매도 안내 글
-    msg = sell_msg(day) if today else None
-    if not (msg if today else has_events(day, week, "--at9" in args)):
-        print(f"{day}: 보낼 일정 없음, 안 보냄")
-        return
-    png = shot(day, "week" if week else "today" if today else 1)
-    print("사진:", png)
-    if msg:
-        print(msg)
-    if "--shot" in args:
-        return
-    for name in to.split(";"):  # 예: --to "나;가족 단톡방"
-        hwnd, edit = open_room(name)
-        if not focus(hwnd, edit):
-            sys.exit(f"'{name}' 입력칸에 커서를 못 놓음. 안 보냄")
-        clip_image(png)
-        key(0x11, 0x56)  # Ctrl+V: 사진 보내기 확인 창이 뜸
-        time.sleep(1.5)
-        key(0x0D)  # 확인 창에서 전송
-        time.sleep(1.5)
+    errs = []
+    # 08:45 작업 두 개가 같은 날 다른 방에 보낼 수 있음: 사진 파일·클립보드·카톡 창이 안 섞이게 하나씩 (프로세스가 끝나면 풀림)
+    if "--shot" not in args:
+        k32.WaitForSingleObject(W.HANDLE(k32.CreateMutexW(None, False, "ipo_kakao_send")), 240000)
+    for name, items in targets(to, page_items()):
+        msg = sell_msg(day, items) if today else None
+        if not (msg if today else has_events(day, week, "--at9" in args, items)):
+            print(f"{name}: {day} 보낼 일정 없음, 안 보냄")
+            continue
+        png = shot(day, "week" if week else "today" if today else 1, None if to == ALERT_TO else items)
+        print(f"{name} 사진:", png)
         if msg:
-            if not focus(hwnd, edit):
-                sys.exit(f"'{name}' 사진은 보냈고 글은 못 보냄 (입력칸 커서)")
-            clip_set(13, (msg + "\0").encode("utf-16-le"))
-            key(0x11, 0x56)
-            key(0x0D)
-            time.sleep(1)
-        print(f"{name}: 전송함")
+            print(msg)
+        if "--shot" in args:
+            continue
+        try:
+            send(name, png, msg)
+        except SystemExit as e:  # 한 방이 안 돼도 다른 방엔 보냄
+            errs.append(str(e.code))
+    if errs:
+        sys.exit(" / ".join(errs))
+
+
+def send(name, png, msg):
+    hwnd, edit = open_room(name)
+    if not focus(hwnd, edit):
+        sys.exit(f"'{name}' 입력칸에 커서를 못 놓음. 안 보냄")
+    clip_image(png)
+    key(0x11, 0x56)  # Ctrl+V: 사진 보내기 확인 창이 뜸
+    time.sleep(1.5)
+    key(0x0D)  # 확인 창에서 전송
+    time.sleep(1.5)
+    if msg:
+        if not focus(hwnd, edit):
+            sys.exit(f"'{name}' 사진은 보냈고 글은 못 보냄 (입력칸 커서)")
+        clip_set(13, (msg + "\0").encode("utf-16-le"))
+        key(0x11, 0x56)
+        key(0x0D)
+        time.sleep(1)
+    print(f"{name}: 전송함")
 
 
 def log(msg):
