@@ -133,8 +133,8 @@ def floor_px(price):
 
 
 def ours(it, brokers):
-    """주관·공동주관·인수단(38 주간사 칸에 다 들어옴) 중 하나라도 brokers(이름 앞부분)에 드나."""
-    return any(u.strip().startswith(tuple(brokers)) for u in (it.get("underwriter") or "").split(","))
+    """주관·공동주관·인수단(38 주간사 칸에 다 들어옴) 중 하나라도 brokers(이름 앞부분)에 드나. 주관사를 모르면 단체방이 놓치지 않게 True."""
+    return not it.get("underwriter") or any(u.strip().startswith(tuple(brokers)) for u in (it.get("underwriter") or "").split(","))
 
 
 def targets(to, items):
@@ -319,22 +319,22 @@ def main():
     errs = []
     # 08:45 작업 두 개가 같은 날 다른 방에 보낼 수 있음: 사진 파일·클립보드·카톡 창이 안 섞이게 하나씩 (프로세스가 끝나면 풀림)
     if "--shot" not in args:
-        k32.WaitForSingleObject(W.HANDLE(k32.CreateMutexW(None, False, "ipo_kakao_send")), 240000)
+        if k32.WaitForSingleObject(W.HANDLE(k32.CreateMutexW(None, False, "ipo_kakao_send")), 200000) not in (0, 0x80):  # 0x80 = 앞 작업이 풀지 않고 죽음, 잠금은 넘어옴
+            sys.exit("다른 알림 전송이 안 끝남. 안 보냄")  # 예약 작업은 5분에 강제 종료라 그 전에 알림
     for name, items in targets(to, page_items()):
         msg = sell_msg(day, items) if today else None
         if not (msg if today else has_events(day, week, "--at9" in args, items)):
             print(f"{name}: {day} 보낼 일정 없음, 안 보냄")
             continue
-        png = shot(day, "week" if week else "today" if today else 1, None if to == ALERT_TO else items)
-        print(f"{name} 사진:", png)
-        if msg:
-            print(msg)
-        if "--shot" in args:
-            continue
         try:
-            send(name, png, msg)
-        except SystemExit as e:  # 한 방이 안 돼도 다른 방엔 보냄
-            errs.append(str(e.code))
+            png = shot(day, "week" if week else "today" if today else 1, None if to == ALERT_TO else items)
+            print(f"{name} 사진:", png)
+            if msg:
+                print(msg)
+            if "--shot" not in args:
+                send(name, png, msg)
+        except (Exception, SystemExit) as e:  # 한 방이 안 돼도 다른 방엔 보냄 (sys.exit 은 Exception 이 아님)
+            errs.append(str(e.code) if isinstance(e, SystemExit) else f"{name}: {type(e).__name__}: {e}")
     if errs:
         sys.exit(" / ".join(errs))
 

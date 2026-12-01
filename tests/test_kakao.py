@@ -23,8 +23,8 @@ kakao_send.is_open = _o
 os.environ["KAKAO_BROKERS"], os.environ["KAKAO_ALT"], kakao_send.ALERT_TO = "NH,한국투자,KB,DB", "따로", "나"
 _u = [{"name": n, "underwriter": n} for n in ("신영증권", "IBK투자증권", "NH투자증권", "신영증권,한국투자증권", "BNK투자증권, KB증권", "DB증권", "")]
 _t = {r: [i["name"] for i in its] for r, its in kakao_send.targets("가;나다", _u)}
-assert _t["따로"] == ["신영증권", "IBK투자증권", ""], _t
-assert _t["가"] == _t["나다"] == ["NH투자증권", "신영증권,한국투자증권", "BNK투자증권, KB증권", "DB증권"], _t
+assert _t["따로"] == ["신영증권", "IBK투자증권"], _t
+assert _t["가"] == _t["나다"] == ["NH투자증권", "신영증권,한국투자증권", "BNK투자증권, KB증권", "DB증권", ""], _t
 assert kakao_send.targets("나", _u) == [("나", _u)]
 # 한 방이 실패해도 다른 방엔 보냄
 _sent, _argv = [], sys.argv
@@ -41,5 +41,16 @@ try:
     raise AssertionError("실패를 삼킴")
 except SystemExit as e:
     assert e.code == "가 실패" and _sent == ["따로"]
+# 사진 찍다 예외(크롬 시간 초과 등)가 나도 다른 방엔 보냄
+_sent.clear()
+def _shot(d, c, only):
+    if only[0]["name"] == "KB증권":
+        raise TimeoutError("크롬")
+kakao_send.shot = _shot
+try:
+    kakao_send.main()
+    raise AssertionError("실패를 삼킴")
+except SystemExit as e:
+    assert "TimeoutError" in e.code and _sent == ["따로"]
 sys.argv = _argv
 print("kakao schedule ok")
