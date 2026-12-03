@@ -23,7 +23,7 @@
   "name": "씨아이에스케미칼",
   "no": "2348",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2348",
-  "fetched_at": "2026-12-03T22:54:04",
+  "fetched_at": "2026-12-04T07:15:24",
   "dart": "ok"
  },
  "2365": {
@@ -50,7 +50,7 @@
   "name": "BNK스팩4호",
   "no": "2365",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2365",
-  "fetched_at": "2026-12-03T22:54:06",
+  "fetched_at": "2026-12-04T07:15:25",
   "dart": "not_found"
  },
  "2364": {
@@ -77,7 +77,7 @@
   "name": "범한메카텍(구.두산메카텍)",
   "no": "2364",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2364",
-  "fetched_at": "2026-12-03T22:54:07",
+  "fetched_at": "2026-12-04T07:15:27",
   "dart": "ok"
  },
  "2363": {
@@ -104,7 +104,7 @@
   "name": "피지티",
   "no": "2363",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2363",
-  "fetched_at": "2026-12-03T22:54:09",
+  "fetched_at": "2026-12-04T07:15:29",
   "dart": "ok"
  },
  "2361": {
@@ -131,7 +131,7 @@
   "name": "이나인페이",
   "no": "2361",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2361",
-  "fetched_at": "2026-12-03T22:54:10",
+  "fetched_at": "2026-12-04T07:15:30",
   "dart": "ok"
  },
  "2341": {
@@ -158,7 +158,7 @@
   "name": "제논",
   "no": "2341",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2341",
-  "fetched_at": "2026-12-03T22:54:12",
+  "fetched_at": "2026-12-04T07:15:32",
   "dart": "ok"
  },
  "2360": {
@@ -185,7 +185,7 @@
   "name": "태석광학",
   "no": "2360",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2360",
-  "fetched_at": "2026-12-03T22:54:13",
+  "fetched_at": "2026-12-04T07:15:33",
   "dart": "dart_fixed:청약 38=2026-12-14~2026-12-15; 납입 38=2026-12-17"
  },
  "2362": {
@@ -212,7 +212,7 @@
   "name": "엠디에스코리아",
   "no": "2362",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2362",
-  "fetched_at": "2026-12-03T22:54:14",
+  "fetched_at": "2026-12-04T07:15:35",
   "dart": "ok"
  },
  "2355": {
@@ -239,7 +239,7 @@
   "name": "KTE",
   "no": "2355",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2355",
-  "fetched_at": "2026-12-03T22:54:16",
+  "fetched_at": "2026-12-04T07:15:37",
   "dart": "ok"
  },
  "2356": {
@@ -266,7 +266,7 @@
   "name": "데스틴파워",
   "no": "2356",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2356",
-  "fetched_at": "2026-12-03T22:54:18",
+  "fetched_at": "2026-12-04T07:15:38",
   "dart": "ok"
  },
  "2353": {
@@ -293,7 +293,7 @@
   "name": "인터엑스",
   "no": "2353",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2353",
-  "fetched_at": "2026-12-03T22:54:19",
+  "fetched_at": "2026-12-04T07:15:40",
   "dart": "ok"
  },
  "2358": {
@@ -320,7 +320,7 @@
   "name": "다비오",
   "no": "2358",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2358",
-  "fetched_at": "2026-12-03T22:54:21",
+  "fetched_at": "2026-12-04T07:15:42",
   "dart": "ok"
  },
  "2359": {
@@ -347,7 +347,7 @@
   "name": "마더스제약",
   "no": "2359",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2359",
-  "fetched_at": "2026-12-03T22:54:23",
+  "fetched_at": "2026-12-04T07:15:44",
   "dart": "ok"
  },
  "2351": {
@@ -374,7 +374,7 @@
   "name": "이노보테라퓨틱스",
   "no": "2351",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2351",
-  "fetched_at": "2026-12-03T22:54:24",
+  "fetched_at": "2026-12-04T07:15:46",
   "dart": "ok"
  },
  "2354": {
@@ -401,7 +401,7 @@
   "name": "우리투자스팩1호",
   "no": "2354",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2354",
-  "fetched_at": "2026-12-03T22:54:26",
+  "fetched_at": "2026-12-04T07:15:47",
   "dart": "not_found"
  },
  "2343": {
@@ -428,7 +428,7 @@
   "name": "엔키화이트햇",
   "no": "2343",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2343",
-  "fetched_at": "2026-12-03T22:54:27",
+  "fetched_at": "2026-12-04T07:15:49",
   "dart": "ok"
  },
  "2357": {
@@ -455,34 +455,7 @@
   "name": "신영스팩12호",
   "no": "2357",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2357",
-  "fetched_at": "2026-12-03T22:54:28",
-  "dart": "ok"
- },
- "2352": {
-  "demand_start": "2026-11-09",
-  "demand_end": "2026-11-13",
-  "sub_start": "2026-11-18",
-  "sub_end": "2026-11-19",
-  "pay": "2026-11-23",
-  "refund": "2026-11-23",
-  "listing": "2026-11-30",
-  "price": 19000.0,
-  "band_low": 19000.0,
-  "band_high": 23000.0,
-  "inst_ratio": 173.42,
-  "lockup_pct": 0.57,
-  "retail_ratio": 0.49,
-  "amount_mil": 15200.0,
-  "sector": "기타 무선 통신장비 제조업",
-  "underwriter": "유진투자증권,신영증권",
-  "code": "0175C0",
-  "deposit_pct": 50.0,
-  "min_shares": 10,
-  "status": "확정",
-  "name": "유캐스트",
-  "no": "2352",
-  "source": "http://www.38.co.kr/html/fund/?o=v&no=2352",
-  "fetched_at": "2026-12-03T22:54:30",
+  "fetched_at": "2026-12-04T07:15:52",
   "dart": "ok"
  },
  "2350": {
@@ -564,33 +537,6 @@
   "no": "2345",
   "source": "http://www.38.co.kr/html/fund/?o=v&no=2345",
   "fetched_at": "2026-11-20T04:39:33",
-  "dart": "ok"
- },
- "2349": {
-  "demand_start": "2026-11-09",
-  "demand_end": "2026-11-13",
-  "sub_start": "2026-11-18",
-  "sub_end": "2026-11-19",
-  "pay": "2026-11-23",
-  "refund": "2026-11-23",
-  "listing": "2026-11-27",
-  "price": null,
-  "band_low": 31600.0,
-  "band_high": 36100.0,
-  "inst_ratio": null,
-  "lockup_pct": null,
-  "retail_ratio": null,
-  "amount_mil": 158000.0,
-  "sector": "사진용화학제품및감광재료제조업",
-  "underwriter": "미래에셋증권,한국투자증권,삼성증권",
-  "code": "083030",
-  "deposit_pct": 50.0,
-  "min_shares": 10,
-  "status": "철회",
-  "name": "에스에프씨",
-  "no": "2349",
-  "source": "http://www.38.co.kr/html/fund/?o=v&no=2349",
-  "fetched_at": "2026-11-17T06:16:41",
   "dart": "ok"
  }
 }
