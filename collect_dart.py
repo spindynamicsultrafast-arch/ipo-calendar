@@ -190,11 +190,15 @@ def read38(keep_from):
         return None
 
 
+FILL = ("demand_start", "demand_end", "sub_start", "sub_end", "pay", "refund", "price", "band_low", "band_high",
+        "inst_ratio", "lockup_pct", "retail_ratio", "underwriter")
+
+
 def compare38(recs, r38s, today):
     """DART 기록과 38 을 짝지어 다른 칸 경고. DART 에 없는 칸(상장일)은 38 값으로 채움. -> 경고 문구들."""
     warns = []
     if r38s is None:
-        return ["38 을 못 읽어 대조 못 함 (수집은 DART 로 정상)"]
+        return ["38 이 안 돼서 교차검증 실패 (수집은 DART 로 정상)"]
     eq = lambda a, b: a == b if not isinstance(a, float) or not isinstance(b, float) else abs(a - b) < 0.011
     used = set()
     for rec in recs.values():
@@ -206,14 +210,20 @@ def compare38(recs, r38s, today):
         used.add(x["no38"])
         if not rec.get("listing") and x.get("listing"):
             rec["listing"], rec["listing_src"] = x["listing"], "38"
-        if rec.get("retail_ratio") is None and x.get("retail_ratio"):  # 실적보고서는 납입 무렵에 나옴. 그 전엔 38 발표치
-            rec["retail_ratio"] = x["retail_ratio"]
+        # DART 에 아직 없는 칸은 38 로 (없는 것보다 낫다). 예: 당일 확정 공시 원문이 늦게 올라옴, DART 가 막힘
+        filled = [k for k in FILL if rec.get(k) is None and x.get(k) is not None]
+        for k in filled:
+            rec[k] = x[k]
         if rec["status"] == "철회":
             continue
+        if rec.get("price") and rec["status"] == "예정":
+            rec["status"] = "확정"
+        if set(filled) & {"price", "inst_ratio", "lockup_pct"}:
+            warns.append(f"{rec['name']}: DART 에 아직 없어 38 값으로 채움 ({', '.join(filled)})")
         diffs = []
         for k in ("sub_start", "sub_end", "pay", "listing", "price", "band_low", "band_high", "inst_ratio", "lockup_pct"):
             a, b = rec.get(k), x.get(k)
-            if k == "listing" and rec.get("listing_src") == "38":
+            if k == "listing" and rec.get("listing_src") == "38" or k in filled:
                 continue
             if a is not None and b is not None and not eq(a, b):
                 diffs.append(f"{k} DART {a} / 38 {b}")
@@ -224,7 +234,8 @@ def compare38(recs, r38s, today):
             warns.append(f"{rec['name']}: 38 과 다름 ({'; '.join(diffs)}) — 원문 확인")
     for x in r38s:
         if x["no38"] not in used and "스팩" not in x["name"] and x["sub_end"] >= today.isoformat():
-            warns.append(f"38 엔 있는데 DART 에서 못 찾음: {x['name']} (청약 {x['sub_start']})")
+            recs["38-" + x["no38"]] = {**x, "no": "38-" + x["no38"], "source": f"{c.BASE}/html/fund/?o=v&no={x['no38']}"}
+            warns.append(f"38 엔 있는데 DART 에서 못 찾음, 38 값으로 넣음: {x['name']} (청약 {x['sub_start']})")
     return warns
 
 
@@ -258,9 +269,12 @@ def update_history(path, recs, today):
     for code, rec in recs.items():
         if rec["status"] == "철회" or not rec.get("listing") or rec["listing"] > done or hist.get(code, {}).get("ohlc"):
             continue
-        info = c.dart("company.json", corp_code=code)
-        stock = (info.get("stock_code") or "").strip()
-        o = stock and c.ohlc(stock, rec["listing"])
+        try:  # 38 로 넣은 종목(38-...)·DART 막힘은 건너뜀, 다음 수집 때 다시
+            stock = "" if code.startswith("38-") else (c.dart("company.json", corp_code=code).get("stock_code") or "").strip()
+            o = stock and c.ohlc(stock, rec["listing"])
+        except Exception as e:  # noqa: BLE001
+            print("첫날 가격 못 받음:", rec["name"], e)
+            continue
         if o:
             hist[code] = {**rec, "code": stock, "ohlc": o}
     json.dump(hist, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -297,8 +311,13 @@ def main():
     old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
 
     doc = docs_cache()
-    uni = universe(today, [(k, r["name"]) for k, r in old.items() if r.get("corp_code") == k])
-    recs = {}
+    recs, dart_down = {}, None
+    try:
+        uni = universe(today, [(k, r["name"]) for k, r in old.items() if r.get("corp_code") == k])
+    except (Exception, SystemExit) as e:  # noqa: BLE001 DART 가 막힘: 지난 DART 기록 + 38 로 채움 (없는 것보다 낫다)
+        dart_down = str(e)
+        uni = {}
+        recs = {k: r for k, r in old.items() if r["sub_end"] >= keep_from and not k.startswith("38-")}
     for code, name in uni.items():
         try:
             r = build(code, name, today, doc)
@@ -309,10 +328,20 @@ def main():
             r = old.get(code)
         if r and r["sub_end"] >= keep_from:
             recs[code] = r
-    if not recs:
+    r38s = read38(keep_from)
+    if not recs and not dart_down:
         sys.exit("DART 에서 공모주를 하나도 못 찾음 (목록 조회 이상 의심)")
-
-    warns = compare38(recs, read38(keep_from), today)
+    if dart_down and r38s is None:  # 둘 다 막힘: 지난 값 그대로 두고 경고만
+        warns = [f"DART 도 38 도 안 돼서 교차검증 실패, 지난 값 유지 ({dart_down[:80]})"]
+    elif dart_down:
+        warns = [f"DART 가 안 돼서 38 로 우회해서 가져옴, 교차검증 실패 ({dart_down[:80]})"] + compare38(recs, r38s, today)
+    else:
+        warns = compare38(recs, r38s, today)
+    if r38s is None:  # 38 이 막힘: 지난번 38 로 채운 칸(상장일 등)은 그대로 둠
+        for k, r in recs.items():
+            for f in FILL + ("listing", "listing_src"):
+                if r.get(f) is None and old.get(k, {}).get(f) is not None:
+                    r[f] = old[k][f]
     for r in recs.values():  # 값 자체 점검
         if r["status"] == "철회":
             continue
