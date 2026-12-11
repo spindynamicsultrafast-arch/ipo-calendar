@@ -1632,5 +1632,38 @@
    "c": 13570
   },
   "corp_code": "01705573"
+ },
+ "01795859": {
+  "name": "엔키화이트햇",
+  "corp_code": "01795859",
+  "no": "01795859",
+  "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000207",
+  "sub_start": "2026-12-01",
+  "sub_end": "2026-12-02",
+  "pay": "2026-12-04",
+  "underwriter": "신영증권",
+  "refund": "2026-12-04",
+  "band_low": 13000.0,
+  "band_high": 16500.0,
+  "demand_start": "2026-11-20",
+  "demand_end": "2026-11-26",
+  "deposit_pct": 50.0,
+  "min_shares": 50.0,
+  "price": 16500.0,
+  "inst_ratio": 933.57,
+  "lockup_pct": 1.78,
+  "listing": "2026-12-11",
+  "sector": null,
+  "retail_ratio": 523.63,
+  "status": "확정",
+  "dart": "ok",
+  "fetched_at": "2026-12-11T15:57:33",
+  "code": "0091L0",
+  "ohlc": {
+   "o": 40150,
+   "h": 56800,
+   "l": 38000,
+   "c": 53400
+  }
  }
 }
