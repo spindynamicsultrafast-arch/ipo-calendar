@@ -18,6 +18,7 @@ concurrency: pages
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
@@ -30,6 +31,11 @@ jobs:
         with:
           python-version: "3.13"
       - run: python tests/test_parse.py && python tests/test_dart_parse.py
+      - uses: actions/cache@v4  # DART 원문 캐시 (접수번호별 불변). 새 공시만 받음
+        with:
+          path: .doccache
+          key: doccache-${{ github.run_id }}
+          restore-keys: doccache-
       - run: python collect_dart.py  # 2026-12-11 DART 주 출처. 38 은 대조·백업 (옛 수집기 collect.py 는 남겨 둠)
       - name: 데이터 커밋
         run: |

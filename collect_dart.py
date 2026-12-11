@@ -11,12 +11,14 @@ KIND(거래소)는 쓰지 않는다. 상장일도 DART 증권발행실적보고�
   python collect_dart.py --out DIR       # 시험 운전: DIR 에만 씀 (지금 시스템은 안 건드림)
 """
 import datetime as dt
+import gzip
 import json
 import os
 import re
 import shutil
 import sys
 import time
+import zipfile
 
 import collect as c  # 38 읽기(parse_detail 등)·DART 호출·등급·성적표는 기존 것을 그대로 씀
 import dart_parse as P
@@ -85,10 +87,24 @@ def universe(today, extra=()):
 def docs_cache():
     cache = {}
 
+    # 공시 원문은 접수번호별로 안 바뀜: 디스크에 남겨 GitHub(actions/cache)에서 매일 다시 받지 않음
+    # (2026-12-11 첫 실행: 해외 러너에서 원문 받기가 PC 1분 대비 12~89분)
+    os.makedirs(".doccache", exist_ok=True)
+
     def doc(no):
         if no not in cache:
-            cache[no] = c.dart_doc(no)
-            time.sleep(0.2)
+            f = f".doccache/{no}.txt.gz"
+            if os.path.exists(f):
+                cache[no] = gzip.open(f, "rt", encoding="utf-8").read()
+            else:
+                try:
+                    cache[no] = c.dart_doc(no)
+                except zipfile.BadZipFile:  # 당일 접수 공시는 원문이 늦게 올라옴 (DART 014). 이번엔 건너뛰고 다음 실행에 받음
+                    cache[no] = ""
+                    return ""
+                with gzip.open(f, "wt", encoding="utf-8") as w:
+                    w.write(cache[no])
+                time.sleep(0.2)
         return cache[no]
     return doc
 
