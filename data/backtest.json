@@ -4392,7 +4392,7 @@
   "band_low": 11000.0,
   "band_high": 14200.0,
   "inst_ratio": 837.2,
-  "lockup_pct": 0.0,
+  "lockup_pct": 6.68,
   "retail_ratio": 960.35,
   "amount_mil": 43200.0,
   "sector": "기타 비철금속 제련, 정련 및 합금 제조업",
