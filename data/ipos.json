@@ -23,7 +23,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:40:42",
+  "fetched_at": "2026-12-11T16:58:59",
   "listing_src": "38"
  },
  "01950720": {
@@ -50,7 +50,7 @@
   "retail_ratio": null,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:40:50"
+  "fetched_at": "2026-12-11T16:59:00"
  },
  "01135039": {
   "name": "데스틴파워",
@@ -76,7 +76,7 @@
   "retail_ratio": null,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:40:58",
+  "fetched_at": "2026-12-11T16:59:01",
   "listing_src": "38"
  },
  "00208709": {
@@ -103,7 +103,7 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:41:06"
+  "fetched_at": "2026-12-11T16:59:04"
  },
  "01706509": {
   "name": "다비오",
@@ -129,7 +129,7 @@
   "retail_ratio": 5.22,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:41:14",
+  "fetched_at": "2026-12-11T16:59:05",
   "listing_src": "38"
  },
  "01044092": {
@@ -156,7 +156,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:41:17"
+  "fetched_at": "2026-12-11T16:59:06"
  },
  "01860700": {
   "name": "인터엑스",
@@ -182,7 +182,7 @@
   "retail_ratio": 1.6,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:41:29",
+  "fetched_at": "2026-12-11T16:59:07",
   "listing_src": "38"
  },
  "01182790": {
@@ -209,7 +209,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:41:33"
+  "fetched_at": "2026-12-11T16:59:09"
  },
  "01013612": {
   "name": "피지티",
@@ -235,7 +235,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:41:37"
+  "fetched_at": "2026-12-11T16:59:10"
  },
  "01136597": {
   "name": "마더스제약",
@@ -261,7 +261,7 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:41:43"
+  "fetched_at": "2026-12-11T16:59:11"
  },
  "01795859": {
   "name": "엔키화이트햇",
@@ -287,7 +287,7 @@
   "retail_ratio": 523.63,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:41:51"
+  "fetched_at": "2026-12-11T16:59:12"
  },
  "01783687": {
   "name": "이노보테라퓨틱스",
@@ -313,7 +313,7 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:41:58"
+  "fetched_at": "2026-12-11T16:59:14"
  },
  "01912128": {
   "name": "태석광학",
@@ -339,7 +339,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:42:03"
+  "fetched_at": "2026-12-11T16:59:16"
  },
  "01077540": {
   "name": "씨아이에스케미칼",
@@ -365,7 +365,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:42:08"
+  "fetched_at": "2026-12-11T16:59:17"
  },
  "01366675": {
   "name": "에이엔에이치스트럭쳐",
@@ -391,6 +391,6 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-11T16:42:14"
+  "fetched_at": "2026-12-11T16:59:18"
  }
 }
