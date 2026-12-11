@@ -4,8 +4,8 @@ on:
     - cron: "47 11 * * *"  # 매일 20:47 KST 한 번 (정각은 GitHub 이 몰려 몇 시간 밀림): 낮에 나온 결과를 다음 날 07:30 카톡 전에 받아 둠 (밀려도 새벽엔 끝남)
   workflow_dispatch:
     inputs:
-      kind:  # 거래소 KIND 가 GitHub 러너를 403 으로 막아서(2026-11-29~) PC 예약 작업이 받아 넘김
-        description: "거래소 상장일 표 (python collect.py --kind 출력, base64)"
+      kind:  # 2026-12-11 DART 전환으로 안 씀. PC 예약 작업이 아직 넘길 수 있어 받기만 함
+        description: "(안 씀)"
         required: false
   push:  # 화면 고치고 푸시하면 바로 배포. 봇의 "update" 푸시는 GITHUB_TOKEN 이라 다시 안 돌림 (루프 없음)
     branches: [main]
@@ -24,14 +24,13 @@ jobs:
     env:
       TZ: Asia/Seoul
       DART_API_KEY: ${{ secrets.DART_API_KEY }}
-      KIND_B64: ${{ inputs.kind }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: python tests/test_parse.py
-      - run: python collect.py
+      - run: python tests/test_parse.py && python tests/test_dart_parse.py
+      - run: python collect_dart.py  # 2026-12-11 DART 주 출처. 38 은 대조·백업 (옛 수집기 collect.py 는 남겨 둠)
       - name: 데이터 커밋
         run: |
           git config user.name "github-actions[bot]"
@@ -44,7 +43,7 @@ jobs:
             # 도는 사이 다른 커밋이 올라옴: 최신 위에서 수집부터 다시 (데이터 파일을 섞어 합치면 깨질 수 있음)
             [ $i = 3 ] && exit 1
             git fetch origin main && git reset --hard origin/main
-            python collect.py
+            python collect_dart.py
           done
       - name: 페이지 만들기
         run: |
