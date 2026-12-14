@@ -338,8 +338,8 @@ dd { margin: 0; min-width: 0; }
   const gradeBadge = (g, big) => g ? `<i class="grade g-${g}">${g}</i>` : `<i class="grade g-none">${big ? '수요예측 전' : '대기'}</i>`;
   // 철회 종목은 '청약' 대신 '철회' 꼬리표 (회색). 열리지 않는 청약이라
   // 여러 날 청약의 마지막 날은 '마감' (색은 청약 그대로). 둘째 날 알림이 첫날 것과 같아 보이지 않게
-  const last = e => e.type === '청약' && items[e.idx].sub_start !== items[e.idx].sub_end && e.date === items[e.idx].sub_end;
-  const wd = e => items[e.idx].grade === '철회', label = e => wd(e) ? '철회' : last(e) ? '마감' : e.type, tcls = e => wd(e) ? '환불' : e.type;
+  const lastDay = e => e.type === '청약' && items[e.idx].sub_start !== items[e.idx].sub_end && e.date === items[e.idx].sub_end;
+  const wd = e => items[e.idx].grade === '철회', label = e => wd(e) ? '철회' : lastDay(e) ? '마감' : e.type, tcls = e => wd(e) ? '환불' : e.type;
   const tag = e => `<i class="tag t-${tcls(e)}">${label(e)}</i>`;
 
   // 정산 = 상장일(T)+2영업일. 주말·휴장일 건너뜀
