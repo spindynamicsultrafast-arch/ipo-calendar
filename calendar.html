@@ -337,7 +337,9 @@ dd { margin: 0; min-width: 0; }
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const gradeBadge = (g, big) => g ? `<i class="grade g-${g}">${g}</i>` : `<i class="grade g-none">${big ? '수요예측 전' : '대기'}</i>`;
   // 철회 종목은 '청약' 대신 '철회' 꼬리표 (회색). 열리지 않는 청약이라
-  const wd = e => items[e.idx].grade === '철회', label = e => wd(e) ? '철회' : e.type, tcls = e => wd(e) ? '환불' : e.type;
+  // 여러 날 청약의 마지막 날은 '마감' (색은 청약 그대로). 둘째 날 알림이 첫날 것과 같아 보이지 않게
+  const last = e => e.type === '청약' && items[e.idx].sub_start !== items[e.idx].sub_end && e.date === items[e.idx].sub_end;
+  const wd = e => items[e.idx].grade === '철회', label = e => wd(e) ? '철회' : last(e) ? '마감' : e.type, tcls = e => wd(e) ? '환불' : e.type;
   const tag = e => `<i class="tag t-${tcls(e)}">${label(e)}</i>`;
 
   // 정산 = 상장일(T)+2영업일. 주말·휴장일 건너뜀
@@ -421,7 +423,7 @@ dd { margin: 0; min-width: 0; }
   if (qs.get('card') === 'week') {  // 일요일용: 다음 주 월~금 A/B 일정 + 평가 전 청약은 '청약 예정' 이름만
     const mon = new Date(today); mon.setDate(mon.getDate() + 7 - (today.getDay() + 6) % 7);
     const ks = [0, 1, 2, 3, 4].map(i => { const d = new Date(mon); d.setDate(d.getDate() + i); return iso(d); });
-    const ab = k => (byDate[k] || []).filter(e => ['A', 'B'].includes(items[e.idx].grade));
+    const ab = k => (byDate[k] || []).filter(e => ['A', 'B'].includes(items[e.idx].grade) && !(e.type === '청약' && items[e.idx].sub_start < k && ks[0] <= items[e.idx].sub_start));  // 이틀 청약은 첫 날 한 줄만
     const wait = [...new Set(ks.flatMap(k => (byDate[k] || []).filter(e => e.type === '청약' && !items[e.idx].grade).map(e => e.idx)))];
     weekEl.innerHTML = `<h3 class="cday">다음 주 · ${md(ks[0])} ~ ${md(ks[4])}</h3>` +
       (ks.some(k => ab(k).length) ? ks.filter(k => ab(k).length).map(k => ab(k).map(todoHtml).join('')).join('') : '<div class="empty">A·B 일정 없음</div>') +
