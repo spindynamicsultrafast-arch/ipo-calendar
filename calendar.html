@@ -428,11 +428,13 @@ dd { margin: 0; min-width: 0; }
       (wait.length ? `<h3 class="cday">청약 예정 · 평가 전</h3><div class="empty">${wait.map(i => `${esc(items[i].name)} · 청약 ${md(items[i].sub_start)}`).join('<br>')}</div>` : '');
   } else if (card) {  // 사진용: 오늘 + 그다음 가장 빠른 일정 (다음 거래일이 아니어도)
     const show = k => (byDate[k] || []).filter(e => !off.has(fkey(items[e.idx].grade)));
-    const nx = Object.keys(byDate).sort().find(k => k > todayIso && show(k).length);
-    const sec = (title, k) => `<h3 class="cday">${title}${k ? ' · ' + md(k) : ''}</h3>` +
-      (k && show(k).length ? show(k).map(todoHtml).join('') : '<div class="empty">일정 없음</div>');
+    // 다음 일정엔 오늘 이미 진행 중인 청약의 이어지는 날 빼기 (이틀 청약이 오늘·내일 두 번 나오던 것)
+    const showNx = k => show(k).filter(e => !(e.type === '청약' && items[e.idx].sub_start <= todayIso));
+    const nx = Object.keys(byDate).sort().find(k => k > todayIso && showNx(k).length);
+    const sec = (title, k, f = show) => `<h3 class="cday">${title}${k ? ' · ' + md(k) : ''}</h3>` +
+      (k && f(k).length ? f(k).map(todoHtml).join('') : '<div class="empty">일정 없음</div>');
     weekEl.innerHTML = sec('오늘', todayIso) +  // ?card=today : 오늘만 (08:45 장 시작 전 알림)
-      (qs.get('card') === 'today' ? '' : sec(!nx ? '다음 일정' : parse(nx) - today === 864e5 ? '내일' : '다음 일정', nx));
+      (qs.get('card') === 'today' ? '' : sec(!nx ? '다음 일정' : parse(nx) - today === 864e5 ? '내일' : '다음 일정', nx, showNx));
   }
 
   // 월 달력
