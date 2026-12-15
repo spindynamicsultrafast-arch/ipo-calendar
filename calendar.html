@@ -236,7 +236,8 @@ dd { margin: 0; min-width: 0; }
   .todo { row-gap: 2px; }
   .todo .when { grid-column: 1 / -1; width: auto; font-size: 0.95rem; color: var(--muted); }
   .todo .when small { display: inline; margin-left: 4px; }
-  .todo .when small.pre { margin: 0 4px 0 0; }
+  .todo .when small.pre { margin: 0; }
+  .todo .when .tl { margin: 0 4px; }  /* 공백 문자는 숫자 글꼴에서 넓어 보여 여백으로 */
 }
 .day-list .when { display: none; }  /* 날짜 시트: 제목에 날짜 있음 */
 .cday { margin: 8px 0 0; font-size: 1.05rem; }
@@ -414,7 +415,7 @@ dd { margin: 0; min-width: 0; }
     const it = items[e.idx];
     // 이틀 청약: 지금 날(첫날/마감일)을 진하게, 다른 날은 연하게
     const when = e.type === '청약' && it.sub_end !== it.sub_start
-      ? (lastDay(e) ? `<small class="pre">${md(it.sub_start)} ~</small>${md(it.sub_end)}` : `${md(it.sub_start)}<small>~ ${md(it.sub_end)}</small>`)
+      ? (lastDay(e) ? `<small class="pre">${md(it.sub_start)}<span class="tl">~</span></small>${md(it.sub_end)}` : `${md(it.sub_start)}<small>~ ${md(it.sub_end)}</small>`)
       : md(e.date);
     const price = it.price ? `공모가 ${won(it.price)}` : `공모가 미정 ${won(it.band_low)}~${won(it.band_high)}`;
     const note = [it.underwriter && uw(it), !['환불', '정산'].includes(e.type) && price].filter(Boolean).join(' · ');
