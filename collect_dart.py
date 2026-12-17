@@ -281,10 +281,20 @@ def update_history(path, recs, today):
     return {k: r for k, r in hist.items() if (r.get("listing") or "").startswith(str(today.year))}
 
 
+def mark_postponed(old, recs):
+    """청약일이 뒤로 밀리면 처음 청약일을 postponed_from 에 남김 (달력이 옛 날짜에 '연기' 표시).
+    없으면 정정신고서로 밀린 종목이 이번 주에서 그냥 사라져 수집 오류와 구분이 안 됨 (2026-12-16 피지티)."""
+    for k, r in recs.items():
+        o = old.get(k, {})
+        pf = o.get("postponed_from") or o.get("sub_start")
+        if pf and pf < r["sub_start"] and r.get("status") != "철회":
+            r["postponed_from"] = pf
+
+
 def render(recs, warnings, path):
     """calendar.html 의 <script id="ipo-data"> 블록 교체 (collect.render 와 같은 모양, 출력 위치만 지정)."""
     keys = ("name", "sub_start", "sub_end", "refund", "listing", "price", "band_low", "band_high",
-            "inst_ratio", "lockup_pct", "retail_ratio", "underwriter", "sector", "dart", "source", "ohlc", "deposit_pct", "min_shares")
+            "inst_ratio", "lockup_pct", "retail_ratio", "underwriter", "sector", "dart", "source", "ohlc", "deposit_pct", "min_shares", "postponed_from")
     items = [{**{k: r.get(k) for k in keys}, "grade": c.grade(r),
               **({"refund": None, "listing": None} if r.get("status") == "철회" else {})}
              for r in sorted(recs.values(), key=lambda r: r["sub_start"]) if "스팩" not in r["name"]]
@@ -355,6 +365,7 @@ def main():
         if r.get("price") and r.get("inst_ratio") is None and r["sub_start"] <= (today + dt.timedelta(days=1)).isoformat():
             warns.append(f"{r['name']}: 공모가는 확정인데 기관경쟁률·확약을 원문에서 못 읽음 — 파서 확인")
 
+    mark_postponed(old, recs)
     changes = c.diff(old, recs)
     json.dump(recs, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if changes:
