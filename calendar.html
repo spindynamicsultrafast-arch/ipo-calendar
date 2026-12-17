@@ -321,7 +321,7 @@ dd { margin: 0; min-width: 0; }
   const items = only === null ? data.items : data.items.filter(it => only.split('|').includes(it.name));
   if (matchMedia('(max-width: 640px)').matches) document.querySelectorAll('details.fold').forEach(d => { d.open = false; });  // 모바일: 이번 주 일정만 펼침
   const fkey = g => ['A', 'B', 'C'].includes(g) ? g : 'none';  // 철회는 '평가 전' 필터를 따라감
-  const shown = e => e.type === '연기' || !off.has(fkey(items[e.idx].grade));  // 연기는 필터 무관 (사라진 게 아니란 표시)
+  const shown = e => (e.type === '연기' && !card) || !off.has(fkey(items[e.idx].grade));  // 연기는 화면에선 필터 무관 (사라진 게 아니란 표시), 카톡 사진(card)은 필터 따름
   const off = new Set(['C', 'none']);  // 꺼진 등급 (달력 첫 그리기 전에 선언돼야 함). 저장 안 함: 열 때마다 A·B 만
   let sel = null;       // 선택한 종목 idx (같은 이유로 위에 선언)
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
