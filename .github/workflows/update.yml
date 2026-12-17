@@ -27,13 +27,16 @@ jobs:
         with:
           python-version: "3.13"
       - run: python tests/test_parse.py && python tests/test_dart_parse.py
-      - uses: actions/cache@v4  # DART 원문 캐시 (접수번호별 불변). 새 공시만 받음
+      - if: github.event_name != 'push'  # 화면만 고친 push 는 수집 없이 바로 배포 (수집 넣으면 10분)
+        uses: actions/cache@v4  # DART 원문 캐시 (접수번호별 불변). 새 공시만 받음
         with:
           path: .doccache
           key: doccache-${{ github.run_id }}
           restore-keys: doccache-
-      - run: python collect_dart.py  # 2026-12-11 DART 주 출처. 38 은 대조·백업 (옛 수집기 collect.py 는 남겨 둠)
+      - if: github.event_name != 'push'
+        run: python collect_dart.py  # 2026-12-11 DART 주 출처. 38 은 대조·백업 (옛 수집기 collect.py 는 남겨 둠)
       - name: 데이터 커밋
+        if: github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
