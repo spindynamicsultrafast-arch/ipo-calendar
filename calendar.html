@@ -425,7 +425,7 @@ dd { margin: 0; min-width: 0; }
     return `<button type="button" class="todo${wd(e) || e.type === '연기' ? ' wd' : ''}" data-idx="${e.idx}"${pin === true || e.type === '연기' ? '' : ` data-g="${fkey(it.grade)}"`}>
       <span class="when num">${when}</span>
       <span class="what">${tag(e)}${esc(it.name)}<small>${note}</small>${e.type === '청약' && !wd(e) ?`<small class="money">${minCash(it)}${lastDay(e) ? ' · 16:00 마감' : ''}</small>` : ''}${e.type === '상장' && qs.get('card') === 'today' && it.price ? `<small class="money">08:30~08:55 매도 · 하한가 ${won(floorPx(it.price))}</small>` : ''}</span>
-      ${gradeBadge(it.grade, false)}</button>`;
+      ${e.type === '연기' ? '' : gradeBadge(it.grade, false)}</button>`;
   };
   weekEl.innerHTML = todo.length ? todo.map(todoHtml).join('') : '<div class="empty">이번 주 일정 없음</div>';
   if (qs.get('card') === 'week') {  // 일요일용: 다음 주 월~금 A/B 일정 + 평가 전 청약은 '청약 예정' 이름만
@@ -463,7 +463,7 @@ dd { margin: 0; min-width: 0; }
       const it = items[e.idx];
       const join = (e.joinL ? ' joinL' : '') + (e.joinR ? ' joinR' : '');
       const rest = e.joinL ? ' tabindex="-1" aria-hidden="true"' : '';
-      return `<button type="button" class="chip t-${tcls(e)}${join}" data-idx="${e.idx}"${e.type === '연기' ? '' : ` data-g="${fkey(it.grade)}"`} title="${label(e)} · ${esc(it.name)}"${rest}><b>${label(e)[0]}</b>${esc(it.name)}${it.grade ? `<span class="gr">${it.grade}</span>` : ''}</button>`;
+      return `<button type="button" class="chip t-${tcls(e)}${join}" data-idx="${e.idx}"${e.type === '연기' ? '' : ` data-g="${fkey(it.grade)}"`} title="${label(e)} · ${esc(it.name)}"${rest}><b>${label(e)[0]}</b>${esc(it.name)}${it.grade && e.type !== '연기' ? `<span class="gr">${it.grade}</span>` : ''}</button>`;
     };
     for (let w = 0; w < 5; w++) {  // 늘 5줄: 6번째 줄 날짜는 다음 달 첫 줄에 (흐리게) 나옴
       const days = Array.from({ length: 7 }, (_, c) => { const d = new Date(start); d.setDate(start.getDate() + w * 7 + c); return d; });
