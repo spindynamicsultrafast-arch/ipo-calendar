@@ -23,6 +23,8 @@ jobs:
       DART_API_KEY: ${{ secrets.DART_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # push 로 돈 실행이 줄 서 있다 뒤늦게 배포돼도 그사이 올라간 수집 데이터를 덮지 않게 (최신 main)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

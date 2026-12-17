@@ -27,4 +27,13 @@ t5 = "상장구분 기업규모 업종구분 코스닥 중소기업 연구개발
 assert P.listing(t5) == "2026-11-11" and P.sector(t5) == "연구개발업", (P.listing(t5), P.sector(t5))
 
 assert P.min_shares("청약주식수 청약단위 20주 이상 ~ 100주 이하 20주") == 20
+
+# 연기: 처음 청약일을 남기고 계속 이어받음. 다시 당겨져 원래 날짜가 되면 지움, 철회면 안 남김
+import collect_dart as D
+old = {"a": {"sub_start": "2026-12-17"}, "b": {"sub_start": "2027-01-26", "postponed_from": "2026-12-17"},
+       "c": {"sub_start": "2027-01-26", "postponed_from": "2026-12-17"}, "d": {"sub_start": "2026-12-17"}}
+new = {"a": {"sub_start": "2027-01-26"}, "b": {"sub_start": "2027-01-26"}, "c": {"sub_start": "2026-12-17"},
+       "d": {"sub_start": "2027-01-26", "status": "철회"}, "e": {"sub_start": "2027-01-26"}}
+D.mark_postponed(old, new)
+assert {k: v.get("postponed_from") for k, v in new.items()} == {"a": "2026-12-17", "b": "2026-12-17", "c": None, "d": None, "e": None}
 print("ok")

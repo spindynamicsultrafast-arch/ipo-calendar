@@ -321,7 +321,7 @@ dd { margin: 0; min-width: 0; }
   const items = only === null ? data.items : data.items.filter(it => only.split('|').includes(it.name));
   if (matchMedia('(max-width: 640px)').matches) document.querySelectorAll('details.fold').forEach(d => { d.open = false; });  // 모바일: 이번 주 일정만 펼침
   const fkey = g => ['A', 'B', 'C'].includes(g) ? g : 'none';  // 철회는 '평가 전' 필터를 따라감
-  const shown = e => (e.type === '연기' && !card) || !off.has(fkey(items[e.idx].grade));  // 연기는 화면에선 필터 무관 (사라진 게 아니란 표시), 카톡 사진(card)은 필터 따름
+  const shown = e => e.type === '연기' ? !card : !off.has(fkey(items[e.idx].grade));  // 연기: 웹에선 필터 무관 (사라진 게 아니란 표시), 카톡 사진(card)엔 A·B 라도 안 나옴
   const off = new Set(['C', 'none']);  // 꺼진 등급 (달력 첫 그리기 전에 선언돼야 함). 저장 안 함: 열 때마다 A·B 만
   let sel = null;       // 선택한 종목 idx (같은 이유로 위에 선언)
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -431,7 +431,7 @@ dd { margin: 0; min-width: 0; }
   if (qs.get('card') === 'week') {  // 일요일용: 다음 주 월~금 A/B 일정 + 평가 전 청약은 '청약 예정' 이름만
     const mon = new Date(today); mon.setDate(mon.getDate() + 7 - (today.getDay() + 6) % 7);
     const ks = [0, 1, 2, 3, 4].map(i => { const d = new Date(mon); d.setDate(d.getDate() + i); return iso(d); });
-    const ab = k => (byDate[k] || []).filter(e => ['A', 'B'].includes(items[e.idx].grade) && !(e.type === '청약' && items[e.idx].sub_start < k && ks[0] <= items[e.idx].sub_start));  // 이틀 청약은 첫 날 한 줄만
+    const ab = k => (byDate[k] || []).filter(e => e.type !== '연기' && ['A', 'B'].includes(items[e.idx].grade) && !(e.type === '청약' && items[e.idx].sub_start < k && ks[0] <= items[e.idx].sub_start));  // 이틀 청약은 첫 날 한 줄만
     const wait = [...new Set(ks.flatMap(k => (byDate[k] || []).filter(e => e.type === '청약' && !items[e.idx].grade).map(e => e.idx)))];
     weekEl.innerHTML = `<h3 class="cday">다음 주 · ${md(ks[0])} ~ ${md(ks[4])}</h3>` +
       (ks.some(k => ab(k).length) ? ks.filter(k => ab(k).length).map(k => ab(k).map(todoHtml).join('')).join('') : '<div class="empty">A·B 일정 없음</div>') +
