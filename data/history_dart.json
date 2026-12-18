@@ -1665,5 +1665,38 @@
    "l": 38000,
    "c": 53400
   }
+ },
+ "01706509": {
+  "name": "다비오",
+  "corp_code": "01706509",
+  "no": "01706509",
+  "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214000447",
+  "sub_start": "2026-12-09",
+  "sub_end": "2026-12-10",
+  "pay": "2026-12-14",
+  "underwriter": "대신증권",
+  "refund": "2026-12-14",
+  "band_low": 12300.0,
+  "band_high": 16600.0,
+  "demand_start": "2026-11-30",
+  "demand_end": "2026-12-04",
+  "deposit_pct": 50.0,
+  "min_shares": 10.0,
+  "price": 10000.0,
+  "inst_ratio": 74.28,
+  "lockup_pct": 0.01,
+  "listing": "2026-12-18",
+  "sector": "출판업 주) 당사는 출판업(J58)의 하위 분류인 소프트웨어 개발 및 공급업(J582)에 속해 있습니다.",
+  "retail_ratio": 5.22,
+  "status": "확정",
+  "dart": "ok",
+  "fetched_at": "2026-12-18T20:47:38",
+  "code": "0012G0",
+  "ohlc": {
+   "o": 15130,
+   "h": 32000,
+   "l": 15100,
+   "c": 28250
+  }
  }
 }
