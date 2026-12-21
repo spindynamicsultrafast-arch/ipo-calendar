@@ -1698,5 +1698,38 @@
    "l": 15100,
    "c": 28250
   }
+ },
+ "01860700": {
+  "name": "인터엑스",
+  "corp_code": "01860700",
+  "no": "01860700",
+  "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214000462",
+  "sub_start": "2026-12-09",
+  "sub_end": "2026-12-10",
+  "pay": "2026-12-14",
+  "underwriter": "한국투자증권,BNK투자증권",
+  "refund": "2026-12-14",
+  "band_low": 10000.0,
+  "band_high": 13000.0,
+  "demand_start": "2026-11-30",
+  "demand_end": "2026-12-04",
+  "deposit_pct": 50.0,
+  "min_shares": 20.0,
+  "price": 8000.0,
+  "inst_ratio": 83.81,
+  "lockup_pct": 0.08,
+  "listing": "2026-12-21",
+  "sector": null,
+  "retail_ratio": 1.61,
+  "status": "확정",
+  "dart": "ok",
+  "fetched_at": "2026-12-21T20:52:04",
+  "code": "480200",
+  "ohlc": {
+   "o": 17700,
+   "h": 23200,
+   "l": 11800,
+   "c": 11850
+  }
  }
 }

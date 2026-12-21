@@ -23,7 +23,85 @@
   "retail_ratio": 5.22,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:15:31"
+  "fetched_at": "2026-12-21T20:47:40"
+ },
+ "01625480": {
+  "name": "바이다",
+  "corp_code": "01625480",
+  "no": "01625480",
+  "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000270",
+  "sub_start": "2027-02-02",
+  "sub_end": "2027-02-03",
+  "pay": "2027-02-05",
+  "underwriter": "NH투자증권",
+  "refund": "2027-02-05",
+  "band_low": 7000.0,
+  "band_high": 9000.0,
+  "demand_start": "2027-01-25",
+  "demand_end": "2027-01-29",
+  "deposit_pct": 50,
+  "min_shares": 10.0,
+  "price": null,
+  "inst_ratio": null,
+  "lockup_pct": null,
+  "listing": null,
+  "sector": null,
+  "retail_ratio": null,
+  "status": "예정",
+  "dart": "ok",
+  "fetched_at": "2026-12-21T20:50:37"
+ },
+ "01044092": {
+  "name": "이나인페이",
+  "corp_code": "01044092",
+  "no": "01044092",
+  "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000229",
+  "sub_start": "2027-01-19",
+  "sub_end": "2027-01-20",
+  "pay": "2027-01-22",
+  "underwriter": "한국투자증권",
+  "refund": "2027-01-22",
+  "band_low": 7500.0,
+  "band_high": 10500.0,
+  "demand_start": "2027-01-08",
+  "demand_end": "2027-01-14",
+  "deposit_pct": 50.0,
+  "min_shares": 20.0,
+  "price": null,
+  "inst_ratio": null,
+  "lockup_pct": null,
+  "listing": null,
+  "sector": null,
+  "retail_ratio": null,
+  "status": "예정",
+  "dart": "ok",
+  "fetched_at": "2026-12-21T20:51:10"
+ },
+ "01077540": {
+  "name": "씨아이에스케미칼",
+  "corp_code": "01077540",
+  "no": "01077540",
+  "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000016",
+  "sub_start": "2027-01-21",
+  "sub_end": "2027-01-22",
+  "pay": "2027-01-26",
+  "underwriter": "KB증권",
+  "refund": "2027-01-26",
+  "band_low": 5000.0,
+  "band_high": 6000.0,
+  "demand_start": "2027-01-11",
+  "demand_end": "2027-01-15",
+  "deposit_pct": 50.0,
+  "min_shares": 10.0,
+  "price": null,
+  "inst_ratio": null,
+  "lockup_pct": null,
+  "listing": null,
+  "sector": null,
+  "retail_ratio": null,
+  "status": "예정",
+  "dart": "ok",
+  "fetched_at": "2026-12-21T20:51:49"
  },
  "01950720": {
   "name": "제논",
@@ -49,7 +127,7 @@
   "retail_ratio": 123.88,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:16:56"
+  "fetched_at": "2026-12-21T20:51:53"
  },
  "00566418": {
   "name": "엠디에스코리아",
@@ -75,7 +153,7 @@
   "retail_ratio": 1795.57,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:16:58"
+  "fetched_at": "2026-12-21T20:51:55"
  },
  "01013612": {
   "name": "피지티",
@@ -101,7 +179,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:16:59",
+  "fetched_at": "2026-12-21T20:51:57",
   "postponed_from": "2026-12-17"
  },
  "01135039": {
@@ -128,33 +206,7 @@
   "retail_ratio": 41.38,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:00"
- },
- "01077540": {
-  "name": "씨아이에스케미칼",
-  "corp_code": "01077540",
-  "no": "01077540",
-  "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000154",
-  "sub_start": "2027-01-21",
-  "sub_end": "2027-01-22",
-  "pay": "2027-01-26",
-  "underwriter": "KB증권",
-  "refund": "2027-01-26",
-  "band_low": 5000.0,
-  "band_high": 6000.0,
-  "demand_start": "2027-01-11",
-  "demand_end": "2027-01-15",
-  "deposit_pct": 50.0,
-  "min_shares": 10.0,
-  "price": null,
-  "inst_ratio": null,
-  "lockup_pct": null,
-  "listing": null,
-  "sector": null,
-  "retail_ratio": null,
-  "status": "예정",
-  "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:01"
+  "fetched_at": "2026-12-21T20:51:59"
  },
  "01403198": {
   "name": "제이앤티지",
@@ -180,7 +232,7 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:02"
+  "fetched_at": "2026-12-21T20:52:01"
  },
  "01912128": {
   "name": "태석광학",
@@ -206,7 +258,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:03"
+  "fetched_at": "2026-12-21T20:52:02"
  },
  "01860700": {
   "name": "인터엑스",
@@ -232,7 +284,7 @@
   "retail_ratio": 1.61,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:05"
+  "fetched_at": "2026-12-21T20:52:04"
  },
  "00208709": {
   "name": "KTE",
@@ -258,33 +310,7 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:07"
- },
- "01044092": {
-  "name": "이나인페이",
-  "corp_code": "01044092",
-  "no": "01044092",
-  "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000242",
-  "sub_start": "2027-01-19",
-  "sub_end": "2027-01-20",
-  "pay": "2027-01-22",
-  "underwriter": "한국투자증권",
-  "refund": "2027-01-22",
-  "band_low": 7500.0,
-  "band_high": 10500.0,
-  "demand_start": "2027-01-08",
-  "demand_end": "2027-01-14",
-  "deposit_pct": 50.0,
-  "min_shares": 20.0,
-  "price": null,
-  "inst_ratio": null,
-  "lockup_pct": null,
-  "listing": null,
-  "sector": null,
-  "retail_ratio": null,
-  "status": "예정",
-  "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:08"
+  "fetched_at": "2026-12-21T20:52:08"
  },
  "01182790": {
   "name": "범한메카텍",
@@ -310,7 +336,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:09"
+  "fetched_at": "2026-12-21T20:52:10"
  },
  "01136597": {
   "name": "마더스제약",
@@ -336,7 +362,7 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:10"
+  "fetched_at": "2026-12-21T20:52:12"
  },
  "01783687": {
   "name": "이노보테라퓨틱스",
@@ -362,6 +388,6 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-21T07:17:13"
+  "fetched_at": "2026-12-21T20:52:16"
  }
 }
