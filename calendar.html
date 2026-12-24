@@ -62,7 +62,7 @@ button { font: inherit; color: inherit; }
 .fbtn { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1.5px solid var(--line);
   border-radius: 999px; padding: 4px 12px 4px 5px; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
 .fbtn .grade { min-width: 1.8em; height: 1.8em; font-size: 0.85rem; border-radius: 999px; }
-.fbtn .grade.g-none { font-size: 0.72rem; }
+.fbtn .grade.g-none { font-size: 0.72rem; height: calc(1.8 * 0.85rem); padding: 0 4px; }  /* 다른 알약 배지와 같은 높이 */
 .fbtn[aria-pressed="true"] { border-color: var(--fg); }
 .fbtn[aria-pressed="false"] { opacity: 0.35; }
 
@@ -213,19 +213,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }  /* 안드로�
 dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; }
 dt { color: var(--muted); white-space: nowrap; }
 dd { margin: 0; min-width: 0; }
-@media (max-width: 420px) {  /* 폴드 커버 화면 등: 알약 5개(C+ 추가 뒤)가 한 줄에 들어가게 */
-  div.filter { gap: 4px; }  /* div. : 아래 640px 규칙(gap 5px)보다 앞서게 */
-  .fbtn { gap: 4px; padding: 3px 8px 3px 4px; font-size: 0.82rem; white-space: nowrap; }
-  .fbtn .grade { min-width: 1.6em; height: 1.6em; font-size: 0.76rem; }
-  .fbtn .grade.g-none { font-size: 0.66rem; }
-}
-@media (max-width: 372px) {
-  div.filter { gap: 2px; }
-  .fbtn { gap: 3px; padding: 3px 5px 3px 3px; font-size: 0.74rem; }
-}
-@media (max-width: 350px) {  /* 옛 폴드 커버(344px) */
-  .fbtn { gap: 2px; padding: 2px 4px 2px 2px; font-size: 0.7rem; border-width: 1px; }
-  .fbtn .grade { min-width: 1.5em; height: 1.5em; }
+.fbtn[data-f="none"] { padding-right: 5px; }  /* 배지("대기")만 있는 알약: 좌우 여백 같게 */
+@media (max-width: 350px) {  /* 옛 폴드 커버(344px): 알약 5개가 한 줄에 */
+  div.filter { gap: 3px; }  /* div. : 아래 640px 규칙(gap 5px)보다 앞서게 */
+  .fbtn { padding: 4px 8px 4px 4px; gap: 4px; }
+  .fbtn[data-f="none"] { padding-right: 4px; }
 }
 .src { font-size: 0.85rem; color: var(--muted); }
 .src a { color: var(--accent); }
@@ -272,7 +264,7 @@ dd { margin: 0; min-width: 0; }
       <button type="button" class="fbtn" data-f="B" aria-pressed="true"><i class="grade g-B">B</i>보통</button>
       <button type="button" class="fbtn" data-f="C+" aria-pressed="true"><i class="grade g-Cp">C+</i>애매</button>
       <button type="button" class="fbtn" data-f="C" aria-pressed="true"><i class="grade g-C">C</i>주의</button>
-      <button type="button" class="fbtn" data-f="none" aria-pressed="true"><i class="grade g-none">대기</i>평가 전</button>
+      <button type="button" class="fbtn" data-f="none" aria-pressed="true"><i class="grade g-none">대기</i></button>
     </div>
   </header>
 
