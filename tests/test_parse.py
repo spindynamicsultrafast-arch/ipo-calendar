@@ -22,11 +22,14 @@ assert diff({"1": {"name": "A", "refund": "2026-11-13"}}, {"1": {"name": "A", "r
     == ["A refund: 2026-11-13 -> 2026-11-14"]
 print("ok")
 
+import collect  # noqa: E402
 from collect import grade  # noqa: E402
 assert grade(r) == "B"  # 1051:1, 상단, 확약 4.16% < 5
 assert grade({**r, "lockup_pct": 6.0}) == "A"
 assert grade({**r, "price": 5000.0}) == "C"  # 밴드 안 (4700~5700)
-assert grade({**r, "price": 4000.0}) == "C+"  # 하단 4700 미만
+assert grade({**r, "price": 4000.0, "listing": "2027-01-05"}) == "C+"  # 하단 4700 미만
+assert grade({**r, "price": 4000.0, "listing": None}) == "C+"  # 상장일 미정
+assert grade({**r, "price": 4000.0, "listing": collect.BACKTEST_END}) == "C"  # 규칙 만들기 전 상장: 안 고침
 assert grade({**r, "inst_ratio": None}) is None
 print("grade ok")
 
