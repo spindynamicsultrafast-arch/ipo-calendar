@@ -213,11 +213,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }  /* 안드로�
 dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; }
 dt { color: var(--muted); white-space: nowrap; }
 dd { margin: 0; min-width: 0; }
-.fbtn[data-f="none"] { padding-right: 5px; }  /* 배지("대기")만 있는 알약: 좌우 여백 같게 */
-@media (max-width: 350px) {  /* 옛 폴드 커버(344px): 알약 5개가 한 줄에 */
-  div.filter { gap: 3px; }  /* div. : 아래 640px 규칙(gap 5px)보다 앞서게 */
-  .fbtn { padding: 4px 8px 4px 4px; gap: 4px; }
-  .fbtn[data-f="none"] { padding-right: 4px; }
+/* 알약 폭 통일: '대기' 알약은 배지뿐이라 좁음. 넓은 화면은 같은 최소 폭, 좁은 화면(640px 이하)은 한 줄을 5등분 */
+.fbtn { justify-content: center; min-width: 5.8em; white-space: nowrap; }
+@media (max-width: 640px) {
+  div.filter { flex-wrap: nowrap; }  /* div. : 아래 640px 규칙보다 앞서게 */
+  div.filter .fbtn { flex: 1 1 0; min-width: 0; }
+}
+@media (max-width: 400px) { div.filter .fbtn { padding: 3px 6px 3px 3px; gap: 4px; } }  /* 5등분한 폭에 글자가 들어가게 여백만 줄임 */
+@media (max-width: 350px) {  /* 옛 폴드 커버(344px) */
+  div.filter { gap: 3px; }
+  div.filter .fbtn { padding: 3px 5px 3px 3px; gap: 3px; }
 }
 .src { font-size: 0.85rem; color: var(--muted); }
 .src a { color: var(--accent); }
