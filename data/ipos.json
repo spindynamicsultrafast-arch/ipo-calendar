@@ -23,7 +23,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:21"
+  "fetched_at": "2026-12-25T07:17:57"
  },
  "01076240": {
   "name": "비앤비코리아",
@@ -49,7 +49,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:22"
+  "fetched_at": "2026-12-25T07:17:59"
  },
  "01625480": {
   "name": "바이다",
@@ -75,7 +75,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:26"
+  "fetched_at": "2026-12-25T07:18:03"
  },
  "01044092": {
   "name": "이나인페이",
@@ -101,7 +101,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:27"
+  "fetched_at": "2026-12-25T07:18:05"
  },
  "01077540": {
   "name": "씨아이에스케미칼",
@@ -127,7 +127,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:29"
+  "fetched_at": "2026-12-25T07:18:07"
  },
  "01950720": {
   "name": "제논",
@@ -153,7 +153,7 @@
   "retail_ratio": 123.88,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:33"
+  "fetched_at": "2026-12-25T07:18:11"
  },
  "00566418": {
   "name": "엠디에스코리아",
@@ -179,7 +179,7 @@
   "retail_ratio": 1795.57,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:35"
+  "fetched_at": "2026-12-25T07:18:13"
  },
  "01013612": {
   "name": "피지티",
@@ -205,7 +205,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:37",
+  "fetched_at": "2026-12-25T07:18:15",
   "postponed_from": "2026-12-17"
  },
  "01135039": {
@@ -232,7 +232,7 @@
   "retail_ratio": 41.38,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:39"
+  "fetched_at": "2026-12-25T07:18:17"
  },
  "01403198": {
   "name": "제이앤티지",
@@ -258,7 +258,7 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:41"
+  "fetched_at": "2026-12-25T07:18:19"
  },
  "01912128": {
   "name": "태석광학",
@@ -284,7 +284,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:43"
+  "fetched_at": "2026-12-25T07:18:21"
  },
  "00208709": {
   "name": "KTE",
@@ -310,6 +310,6 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-25T02:59:48"
+  "fetched_at": "2026-12-25T07:18:27"
  }
 }
