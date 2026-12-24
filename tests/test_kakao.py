@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-# 카톡 시각 나누기: 상장일 07:30, 청약·환불·정산 08:45 (상장 있는 날은 07:30 사진에 다 들어가 08:45 사진 안 감)
+# 카톡 나누기: 상장일은 --today, 청약·환불·정산은 --at9 (상장 있는 날은 상장일 사진에 다 들어가 at9 사진 안 감). 둘 다 08:30
 import kakao_send  # noqa: E402
 _o, kakao_send.is_open = kakao_send.is_open, lambda d: d.weekday() < 5
 _it = [{"grade": "A", "sub_start": "2026-12-01", "sub_end": "2026-12-02", "refund": "2026-12-04", "listing": "2026-12-10"},

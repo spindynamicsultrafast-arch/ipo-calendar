@@ -4,12 +4,12 @@
   python kakao_send.py --shot             # 사진만 만들고 경로 출력 (안 보냄)
   python kakao_send.py --check            # 방엔 안 보내고 나와의 채팅 확인 알림만 (07:30 예약. 07:30 상장일 사진은 2026-12-24 에 없앰)
   python kakao_send.py                    # 사진 전송, A/B 상장 있는 날만 (손으로 돌릴 때) + 나와의 채팅 확인 알림
-  python kakao_send.py --at9              # 사진 전송, 상장 없는 날의 A/B 청약·환불·정산 (08:45)
+  python kakao_send.py --at9              # 사진 전송, 상장 없는 날의 A/B 청약·환불·정산 (08:30)
   python kakao_send.py --week             # 다음 주 월~금 미리보기 (일요일 예약용)
   python kakao_send.py --today            # 오늘 일정만, A/B 상장 있는 날만 (08:30 동시호가 매도 알림용)
   옵션: --to "방이름[;방이름]" (기본 .env 의 KAKAO_SELF = 나와의 채팅), --date 2026-11-16  (단톡방 이름에 쉼표가 있어 ; 로 나눔)
 
-휴장일(주말·CLOSED)과 오늘 A/B 일정 없는 날은 안 보낸다. 상장일은 08:30 에 사진 + 매도 안내 글 한 번, 나머지는 08:45 사진 한 번. 사진 = 오늘 + 그다음 가장 빠른 일정.
+휴장일(주말·CLOSED)과 오늘 A/B 일정 없는 날은 안 보낸다. 아침 알림은 전부 08:30: 상장일은 사진 + 매도 안내 글, 나머지는 사진 한 번. 사진 = 오늘 + 그다음 가장 빠른 일정.
 조건: PC 켜짐·잠금 해제, 카톡 PC 앱 로그인. 방 창이 없으면 메인 창 채팅 탭에서
 이름 검색해 연다. 창·입력칸 포커스를 확인 못 하면 키를 안 누른다.
 카톡은 WM_SETTEXT 로 넣은 글은 Enter 로 안 보낸다. 진짜 Ctrl+V·Enter 만 먹는다 (2026-11-12 확인).
@@ -177,7 +177,7 @@ def settle(listing):
 
 
 def has_events(day, week=False, at9=False, items=None, show=SHOW):
-    """보낼 일정이 있나 (A/B 만). 07:30: 오늘 상장 (시간이 급함). 08:45(at9): 상장 없는 날의 청약·환불·정산.
+    """보낼 일정이 있나 (A/B 만). 기본: 오늘 상장. at9: 상장 없는 날의 청약·환불·정산 (08:30 예약).
     week: 다음 주 월~금 청약·환불·상장."""
     items = items if items is not None else page_items()
     days = [day]
@@ -348,7 +348,7 @@ def main():
         return
     today = "--today" in args  # 08:30 알림: A/B 상장이 있는 날만, 사진 뒤에 매도 안내 글
     errs = []
-    # 예약 작업 두 개가 겹쳐 돌 수 있음 (한때 둘 다 08:45): 사진 파일·클립보드·카톡 창이 안 섞이게 하나씩 (프로세스가 끝나면 풀림)
+    # 예약 작업 두 개가 겹쳐 돌 수 있음 (--today 와 --at9 둘 다 08:30): 사진 파일·클립보드·카톡 창이 안 섞이게 하나씩 (프로세스가 끝나면 풀림)
     if "--shot" not in args:
         if k32.WaitForSingleObject(W.HANDLE(k32.CreateMutexW(None, False, "ipo_kakao_send")), 200000) not in (0, 0x80):  # 0x80 = 앞 작업이 풀지 않고 죽음, 잠금은 넘어옴
             sys.exit("다른 알림 전송이 안 끝남. 안 보냄")  # 예약 작업은 5분에 강제 종료라 그 전에 알림
