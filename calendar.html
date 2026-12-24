@@ -62,7 +62,6 @@ button { font: inherit; color: inherit; }
 .fbtn { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1.5px solid var(--line);
   border-radius: 999px; padding: 4px 12px 4px 5px; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
 .fbtn .grade { min-width: 1.8em; height: 1.8em; font-size: 0.85rem; border-radius: 999px; }
-.fbtn .grade.g-none { font-size: 0.72rem; height: calc(1.8 * 0.85rem); padding: 0 4px; }  /* 다른 알약 배지와 같은 높이 */
 .fbtn[aria-pressed="true"] { border-color: var(--fg); }
 .fbtn[aria-pressed="false"] { opacity: 0.35; }
 
@@ -215,6 +214,8 @@ dt { color: var(--muted); white-space: nowrap; }
 dd { margin: 0; min-width: 0; }
 /* 알약 폭 통일: '대기' 알약은 배지뿐이라 좁음. 넓은 화면은 같은 최소 폭, 좁은 화면(640px 이하)은 한 줄을 5등분 */
 .fbtn { justify-content: center; min-width: 5.8em; white-space: nowrap; }
+div.filter { align-items: stretch; }  /* '대기' 알약은 배지 없이 글자뿐: 높이를 옆 알약에 맞춤 */
+.filter-label { align-self: center; }
 @media (max-width: 640px) {
   div.filter { flex-wrap: nowrap; }  /* div. : 아래 640px 규칙보다 앞서게 */
   div.filter .fbtn { flex: 1 1 0; min-width: 0; }
@@ -269,7 +270,7 @@ dd { margin: 0; min-width: 0; }
       <button type="button" class="fbtn" data-f="B" aria-pressed="true"><i class="grade g-B">B</i>보통</button>
       <button type="button" class="fbtn" data-f="C+" aria-pressed="true"><i class="grade g-Cp">C+</i>애매</button>
       <button type="button" class="fbtn" data-f="C" aria-pressed="true"><i class="grade g-C">C</i>주의</button>
-      <button type="button" class="fbtn" data-f="none" aria-pressed="true"><i class="grade g-none">대기</i></button>
+      <button type="button" class="fbtn" data-f="none" aria-pressed="true">대기</button>
     </div>
   </header>
 
