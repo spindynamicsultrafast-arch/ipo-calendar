@@ -449,7 +449,7 @@ dd { margin: 0; min-width: 0; }
     const nx = Object.keys(byDate).sort().find(k => k > todayIso && showNx(k).length);
     const sec = (title, k, f = show) => `<h3 class="cday">${title}${k ? ' · ' + md(k) : ''}</h3>` +
       (k && f(k).length ? f(k).map(todoHtml).join('') : '<div class="empty">일정 없음</div>');
-    weekEl.innerHTML = sec('오늘', todayIso) +  // ?card=today : 오늘만 (08:45 장 시작 전 알림)
+    weekEl.innerHTML = sec('오늘', todayIso) +  // ?card=today : 오늘만 (08:30 장 시작 전 알림)
       (qs.get('card') === 'today' ? '' : sec(!nx ? '다음 일정' : parse(nx) - today === 864e5 ? '내일' : '다음 일정', nx, showNx));
   }
 

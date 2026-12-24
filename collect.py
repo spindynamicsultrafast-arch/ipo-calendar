@@ -418,7 +418,7 @@ def kind_key(name, kl, names):
 
 
 def kind_check(recs, kl, today):
-    """38 상장일을 거래소 값과 맞춤. 38 이 비었으면 채우고, 다르면 거래소 값으로 덮고 경고. 상장일이 틀리면 08:45 매도 알림이 엉뚱한 날 감."""
+    """38 상장일을 거래소 값과 맞춤. 38 이 비었으면 채우고, 다르면 거래소 값으로 덮고 경고. 상장일이 틀리면 08:30 매도 알림이 엉뚱한 날 감."""
     out, names = [], {norm(r["name"]) for r in recs.values()}
     for r in recs.values():
         k = kl.get(kind_key(r["name"], kl, names))

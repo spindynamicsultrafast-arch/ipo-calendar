@@ -62,3 +62,11 @@ except SystemExit as e:
     assert "TimeoutError" in e.code and _sent == ["따로"]
 sys.argv = _argv
 print("kakao schedule ok")
+
+# --check (07:30): 방엔 안 보냄
+_n = []
+kakao_send.send = lambda *a: _n.append(a)
+sys.argv = ["x", "--to", "가", "--check", "--date", "2026-12-02"]
+kakao_send.main()
+assert not _n
+print("check ok")
