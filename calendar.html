@@ -62,7 +62,7 @@ button { font: inherit; color: inherit; }
 .fbtn { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1.5px solid var(--line);
   border-radius: 999px; padding: 4px 12px 4px 5px; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
 .fbtn .grade { min-width: 1.8em; height: 1.8em; font-size: 0.85rem; border-radius: 999px; }
-.fbtn .grade.g-none { font-size: 0.72rem; }
+.fbtn .grade.g-none { padding: 0; }  /* ?(평가 전): 다른 등급 글자와 같은 크기의 동그란 배지. 일정 카드의 배지는 "대기" 그대로 */
 .fbtn[aria-pressed="true"] { border-color: var(--fg); }
 .fbtn[aria-pressed="false"] { opacity: 0.35; }
 
@@ -271,7 +271,7 @@ div.filter { align-items: stretch; }  /* '대기' 배지가 작아도 알약 높
       <button type="button" class="fbtn" data-f="B" aria-pressed="true"><i class="grade g-B">B</i>보통</button>
       <button type="button" class="fbtn" data-f="C+" aria-pressed="true"><i class="grade g-Cp">C+</i>애매</button>
       <button type="button" class="fbtn" data-f="C" aria-pressed="true"><i class="grade g-C">C</i>주의</button>
-      <button type="button" class="fbtn" data-f="none" aria-pressed="true"><i class="grade g-none">대기</i>평가 전</button>
+      <button type="button" class="fbtn" data-f="none" aria-pressed="true"><i class="grade g-none">?</i>평가 전</button>
     </div>
   </header>
 
