@@ -22,10 +22,18 @@ kakao_send.is_open = _o
 # 방 나누기: 주관·공동주관 중 하나라도 목록에 있으면 --to 방, 아니면 KAKAO_ALT 방
 os.environ["KAKAO_BROKERS"], os.environ["KAKAO_ALT"], kakao_send.ALERT_TO = "NH,한국투자,KB,DB", "따로", "나"
 _u = [{"name": n, "underwriter": n} for n in ("신영증권", "IBK투자증권", "NH투자증권", "신영증권,한국투자증권", "BNK투자증권, KB증권", "DB증권", "")]
-_t = {r: [i["name"] for i in its] for r, its in kakao_send.targets("가;나다", _u)}
+_t = {r: [i["name"] for i in its] for r, its, _ in kakao_send.targets("가;나다", _u)}
 assert _t["따로"] == ["신영증권", "IBK투자증권"], _t
 assert _t["가"] == _t["나다"] == ["NH투자증권", "신영증권,한국투자증권", "BNK투자증권, KB증권", "DB증권", ""], _t
-assert kakao_send.targets("나", _u) == [("나", _u)]
+assert kakao_send.targets("나", _u) == [("나", _u, {"A", "B"})]
+# C+ 는 KAKAO_CPLUS 방에만, 주관사 안 나눔. A·B 방엔 안 감
+os.environ["KAKAO_CPLUS"] = "둘"
+_c = {r: g for r, _, g in kakao_send.targets("가", _u)}
+assert _c == {"가": {"A", "B"}, "따로": {"A", "B"}, "둘": {"C+"}}, _c
+_cp = [{"name": "제논", "grade": "C+", "sub_start": "2026-12-14", "sub_end": "2026-12-15", "refund": "2026-12-17", "listing": "2026-12-24", "price": 8000}]
+assert kakao_send.has_events("2026-12-24", items=_cp, show={"C+"}) and not kakao_send.has_events("2026-12-24", items=_cp)
+assert kakao_send.sell_msg("2026-12-24", _cp, {"C+"}) and kakao_send.sell_msg("2026-12-24", _cp) is None
+del os.environ["KAKAO_CPLUS"]
 # 한 방이 실패해도 다른 방엔 보냄
 _sent, _argv = [], sys.argv
 def _send(name, png, msg):
@@ -43,7 +51,7 @@ except SystemExit as e:
     assert e.code == "가 실패" and _sent == ["따로"]
 # 사진 찍다 예외(크롬 시간 초과 등)가 나도 다른 방엔 보냄
 _sent.clear()
-def _shot(d, c, only):
+def _shot(d, c, only, show=None):
     if only[0]["name"] == "KB증권":
         raise TimeoutError("크롬")
 kakao_send.shot = _shot

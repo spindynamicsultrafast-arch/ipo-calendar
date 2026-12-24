@@ -48,7 +48,7 @@ def main(pages=6):
     rows = [r for r in cache.values() if grade(r)]
     print(f"표본 {len(rows)}종목 ({min(r['listed'] for r in rows)} ~ {max(r['listed'] for r in rows)})\n")
     print("등급  n   시초 중앙값  시초 평균  시초<0 비율  첫날종가 중앙값")
-    for g in "ABC":
+    for g in ("A", "B", "C+", "C"):
         xs = [r for r in rows if grade(r) == g]
         if not xs:
             continue

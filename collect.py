@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 DATE_KEYS = ("demand_start", "demand_end", "sub_start", "sub_end", "pay", "refund", "listing")
 UA = {"User-Agent": "Mozilla/5.0"}
-BACKTEST_END = "2026-11-12"  # 등급 기준을 정할 때 본 마지막 상장일 (PLAN.md 백테스트). 이후 상장 = 표본 밖
+BACKTEST_END = "2026-12-24"  # 등급 기준을 마지막으로 정할 때 본 상장일 (11-12 백테스트, 12-24 C+ 추가). 이후 상장 = 표본 밖
 
 
 def get(url, enc="cp949", tries=3):
@@ -98,7 +98,8 @@ def grade(rec):
         return None
     top = rec["price"] >= rec["band_high"]
     if not top or rec["inst_ratio"] < 400:
-        return "C"
+        # C+ = 공모가가 희망가 하단 미만 (할인 확정). 손실 25% vs 나머지 C 50% (2023~2026-12 74종목). 사이트에서만, 알림 X
+        return "C+" if rec.get("band_low") and rec["price"] < rec["band_low"] else "C"
     if rec["inst_ratio"] >= 800 and (rec["lockup_pct"] or 0) >= 5:
         return "A"
     return "B"
@@ -449,7 +450,7 @@ def oos_md(hist):
     out = [f"# 표본 밖 결과 ({BACKTEST_END} 이후 상장)", "",
            "등급 기준을 정할 때 안 본 종목만. 수집 때마다 다시 씀. 수익은 공모가 대비, 시초가 매도 기준.", "",
            "| 등급 | 종목 수 | 시초가 손실 | 시초가 중간값 | 첫날 종가 중간값 |", "|---|---|---|---|---|"]
-    for g in "ABC":
+    for g in ("A", "B", "C+", "C"):
         if xs := [r for r in rows if grade(r) == g]:
             o = [pct(r, "o") for r in xs]
             out.append(f"| {g} | {len(xs)} | {sum(v < 0 for v in o)} | {st.median(o):+.1f}% | {st.median(pct(r, 'c') for r in xs):+.1f}% |")

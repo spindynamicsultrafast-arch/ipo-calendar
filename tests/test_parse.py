@@ -25,7 +25,8 @@ print("ok")
 from collect import grade  # noqa: E402
 assert grade(r) == "B"  # 1051:1, 상단, 확약 4.16% < 5
 assert grade({**r, "lockup_pct": 6.0}) == "A"
-assert grade({**r, "price": 5000.0}) == "C"
+assert grade({**r, "price": 5000.0}) == "C"  # 밴드 안 (4700~5700)
+assert grade({**r, "price": 4000.0}) == "C+"  # 하단 4700 미만
 assert grade({**r, "inst_ratio": None}) is None
 print("grade ok")
 
@@ -71,10 +72,14 @@ print("withdrawn ok")
 
 # 표본 밖 기록: 백테스트 이후 상장 + 등급 있는 것만
 g = {"price": 10000.0, "band_high": 10000.0, "inst_ratio": 900.0, "lockup_pct": 6.0}
-md = collect.oos_md({"1": {**g, "name": "새것", "listing": "2026-11-16", "ohlc": {"o": 15000, "c": 8000}},
-                     "2": {**g, "name": "옛것", "listing": "2026-11-12", "ohlc": {"o": 15000, "c": 8000}},
-                     "3": {**g, "name": "장중", "listing": "2026-11-18", "ohlc": None}})
-assert "| 2026-11-16 | 새것 | A | 900:1 | 6.00% | +50.0% | -20.0% |" in md and "| A | 1 | 0 | +50.0% | -20.0% |" in md, md
+import datetime as _dt  # noqa: E402  날짜는 BACKTEST_END 기준 (기준일을 옮겨도 테스트가 따라감)
+_d = lambda n: (_dt.date.fromisoformat(collect.BACKTEST_END) + _dt.timedelta(days=n)).isoformat()
+md = collect.oos_md({"1": {**g, "name": "새것", "listing": _d(4), "ohlc": {"o": 15000, "c": 8000}},
+                     "2": {**g, "name": "옛것", "listing": _d(0), "ohlc": {"o": 15000, "c": 8000}},
+                     "3": {**g, "name": "장중", "listing": _d(6), "ohlc": None},
+                     "4": {**g, "name": "할인", "listing": _d(5), "price": 8000.0, "band_low": 9000.0, "inst_ratio": 60.0, "ohlc": {"o": 16000, "c": 12000}}})
+assert f"| {_d(4)} | 새것 | A | 900:1 | 6.00% | +50.0% | -20.0% |" in md and "| A | 1 | 0 | +50.0% | -20.0% |" in md, md
+assert "| C+ | 1 | 0 | +100.0% | +50.0% |" in md, md
 assert "옛것" not in md and "장중" not in md, md
 print("oos ok")
 

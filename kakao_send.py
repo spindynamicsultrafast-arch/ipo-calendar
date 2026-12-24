@@ -30,7 +30,7 @@ from ctypes import wintypes as W
 from PIL import Image, ImageChops
 
 URL = "https://spindynamicsultrafast-arch.github.io/ipo-calendar/"
-SHOW = {"A", "B"}  # 페이지 기본 필터와 같게: C·대기 제외
+SHOW = {"A", "B"}  # 단체방에 보낼 등급. C+ 는 KAKAO_CPLUS 방에만 (사용자 결정 2026-12-24), C·대기는 안 보냄
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 # 주말 말고 증시 휴장일. 2027 은 우주항공청 월력요항(2026-06-29) 기준 + 연말 휴장(12/31) 추정.
 # ponytail: 손으로 관리. 선거일·임시공휴일 등 기타 휴장은 거래소 공지 나면 여기 추가. 2028 은 2027 하반기에 추가
@@ -138,21 +138,23 @@ def ours(it, brokers):
 
 
 def targets(to, items):
-    """[(방, 그 방에 보낼 종목)]. 주관사가 KAKAO_BROKERS 에 있으면 --to 방들, 아니면 KAKAO_ALT 방.
-    방·증권사 이름은 .env 에 (public 저장소에 안 올림). 나와의 채팅으로 시험할 땐 안 나눔."""
+    """[(방, 그 방에 보낼 종목, 등급)]. A·B: 주관사가 KAKAO_BROKERS 에 있으면 --to 방들, 아니면 KAKAO_ALT 방.
+    C+: KAKAO_CPLUS 방들에 전부 (주관사 안 나눔). 방·증권사 이름은 .env 에 (public 저장소에 안 올림).
+    나와의 채팅으로 시험할 땐 안 나눔."""
     if to == ALERT_TO:
-        return [(to, items)]
+        return [(to, items, SHOW)]
+    cplus = [(r.strip(), items, {"C+"}) for r in os.environ.get("KAKAO_CPLUS", "").split(";") if r.strip()]
     brokers = [b.strip() for b in os.environ.get("KAKAO_BROKERS", "").split(",") if b.strip()]
     alt = os.environ.get("KAKAO_ALT")
     if not brokers or not alt:  # 빠진 채 보내면 전부 엉뚱한 방으로 감
         sys.exit(".env 에 KAKAO_BROKERS 나 KAKAO_ALT 가 없음. 안 보냄")
     mine = [it for it in items if ours(it, brokers)]
-    return [(r, mine) for r in to.split(";")] + [(alt, [it for it in items if not ours(it, brokers)])]
+    return [(r, mine, SHOW) for r in to.split(";")] + [(alt, [it for it in items if not ours(it, brokers)], SHOW)] + cplus
 
 
-def sell_msg(day, items=None):
-    """08:45 알림 글. 오늘 A/B 상장이 없으면 None."""
-    its = [it for it in (page_items() if items is None else items) if it.get("grade") in SHOW and it.get("listing") == day and it.get("price")]
+def sell_msg(day, items=None, show=SHOW):
+    """08:45 알림 글. 오늘 show 등급 상장이 없으면 None."""
+    its = [it for it in (page_items() if items is None else items) if it.get("grade") in show and it.get("listing") == day and it.get("price")]
     if not its:
         return None
     rows = [f"{it['name']} · {', '.join(u.strip() for u in (it.get('underwriter') or '').split(','))}\r\n"
@@ -173,7 +175,7 @@ def settle(listing):
     return d.isoformat()
 
 
-def has_events(day, week=False, at9=False, items=None):
+def has_events(day, week=False, at9=False, items=None, show=SHOW):
     """보낼 일정이 있나 (A/B 만). 07:30: 오늘 상장 (시간이 급함). 08:45(at9): 상장 없는 날의 청약·환불·정산.
     week: 다음 주 월~금 청약·환불·상장."""
     items = items if items is not None else page_items()
@@ -183,7 +185,7 @@ def has_events(day, week=False, at9=False, items=None):
         mon += dt.timedelta(days=7 - mon.weekday())
         days = [(mon + dt.timedelta(days=i)).isoformat() for i in range(5)]
     sub = lambda it, d: it.get("sub_start") and it["sub_start"] <= d <= it["sub_end"]
-    ab = [it for it in items if it.get("grade") in SHOW]
+    ab = [it for it in items if it.get("grade") in show]
     if week:
         return any(d in (it.get("refund"), it.get("listing")) or sub(it, d) for it in ab for d in days)
     listing = any(it.get("listing") == day for it in ab)
@@ -193,7 +195,7 @@ def has_events(day, week=False, at9=False, items=None):
                                or (it.get("listing") and settle(it["listing"]) == day) for it in ab)
 
 
-def shot(day, card=1, only=None):
+def shot(day, card=1, only=None, show=SHOW):
     """헤드리스 크롬으로 ?card=1|today|week 화면을 찍고 배경 여백을 잘라 PNG 경로를 돌려준다."""
     out = os.path.join(tempfile.gettempdir(), f"ipo_{day}.png")
     # 나눠 보낼 때 그 방 종목만 (달력의 ?only=). 지난 지 2주 넘은 건 사진에 안 나오니 주소에서 뺌
@@ -201,7 +203,7 @@ def shot(day, card=1, only=None):
     q = "" if only is None else "&only=" + urllib.parse.quote("|".join(
         it["name"] for it in only if (it.get("listing") or it.get("sub_end") or "9") >= old))
     subprocess.run([CHROME, "--headless=new", "--hide-scrollbars", "--force-device-scale-factor=2",
-                    "--window-size=600,1600", f"--screenshot={out}", f"{URL}?card={card}&day={day}{q}&t={int(time.time())}"],
+                    "--window-size=600,1600", f"--screenshot={out}", f"{URL}?card={card}&day={day}{q}&g={urllib.parse.quote('|'.join(sorted(show)))}&t={int(time.time())}"],
                    check=True, capture_output=True, timeout=60)
     img = Image.open(out).convert("RGB")
     bg = Image.new("RGB", img.size, img.getpixel((2, 2)))
@@ -345,13 +347,13 @@ def main():
     if "--shot" not in args:
         if k32.WaitForSingleObject(W.HANDLE(k32.CreateMutexW(None, False, "ipo_kakao_send")), 200000) not in (0, 0x80):  # 0x80 = 앞 작업이 풀지 않고 죽음, 잠금은 넘어옴
             sys.exit("다른 알림 전송이 안 끝남. 안 보냄")  # 예약 작업은 5분에 강제 종료라 그 전에 알림
-    for name, items in targets(to, page_items()):
-        msg = sell_msg(day, items) if today else None
-        if not (msg if today else has_events(day, week, "--at9" in args, items)):
+    for name, items, show in targets(to, page_items()):
+        msg = sell_msg(day, items, show) if today else None
+        if not (msg if today else has_events(day, week, "--at9" in args, items, show)):
             print(f"{name}: {day} 보낼 일정 없음, 안 보냄")
             continue
         try:
-            png = shot(day, "week" if week else "today" if today else 1, None if to == ALERT_TO else items)
+            png = shot(day, "week" if week else "today" if today else 1, None if to == ALERT_TO else items, show)
             print(f"{name} 사진:", png)
             if msg:
                 print(msg)
