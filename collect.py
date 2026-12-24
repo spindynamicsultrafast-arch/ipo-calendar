@@ -99,8 +99,9 @@ def grade(rec):
     top = rec["price"] >= rec["band_high"]
     if not top or rec["inst_ratio"] < 400:
         # C+ = 공모가가 희망가 하단 미만 (할인 확정). 손실 25% vs 나머지 C 50% (2023~2026-12 74종목). 단체방 알림 X
-        # 규칙을 만든 날(BACKTEST_END)까지 상장한 종목은 C 그대로: 그 결과를 보고 만든 규칙이라 C+ 성적에 넣으면 안 됨
-        new = (rec.get("listing") or "9") > BACKTEST_END  # 상장일 미정 = 앞으로 상장
+        # 규칙을 만든 날(BACKTEST_END) 전에 상장한 종목은 C 그대로: 그 결과를 보고 만든 규칙이라 C+ 성적에 넣으면 안 됨.
+        # 그날 상장한 제논은 C+ (사용자 결정: 계기가 된 종목부터 C+). 표본 밖 장부(oos_md)는 그다음 종목부터라 제논이 안 들어감
+        new = (rec.get("listing") or "9") >= BACKTEST_END  # 상장일 미정 = 앞으로 상장
         return "C+" if new and rec.get("band_low") and rec["price"] < rec["band_low"] else "C"
     if rec["inst_ratio"] >= 800 and (rec["lockup_pct"] or 0) >= 5:
         return "A"
