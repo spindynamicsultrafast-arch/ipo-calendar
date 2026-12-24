@@ -221,10 +221,10 @@ dd { margin: 0; min-width: 0; }
 }
 @media (max-width: 372px) {
   div.filter { gap: 2px; }
-  .fbtn { gap: 3px; padding: 3px 5px 3px 3px; font-size: 0.74rem; border-width: 1px; }
+  .fbtn { gap: 3px; padding: 3px 5px 3px 3px; font-size: 0.74rem; }
 }
 @media (max-width: 350px) {  /* 옛 폴드 커버(344px) */
-  .fbtn { gap: 2px; padding: 2px 4px 2px 2px; font-size: 0.7rem; }
+  .fbtn { gap: 2px; padding: 2px 4px 2px 2px; font-size: 0.7rem; border-width: 1px; }
   .fbtn .grade { min-width: 1.5em; height: 1.5em; }
 }
 .src { font-size: 0.85rem; color: var(--muted); }
@@ -270,7 +270,7 @@ dd { margin: 0; min-width: 0; }
       <span class="filter-label">보기</span>
       <button type="button" class="fbtn" data-f="A" aria-pressed="true"><i class="grade g-A">A</i>좋음</button>
       <button type="button" class="fbtn" data-f="B" aria-pressed="true"><i class="grade g-B">B</i>보통</button>
-      <button type="button" class="fbtn" data-f="C+" aria-pressed="true"><i class="grade g-Cp">C+</i>할인</button>
+      <button type="button" class="fbtn" data-f="C+" aria-pressed="true"><i class="grade g-Cp">C+</i>애매</button>
       <button type="button" class="fbtn" data-f="C" aria-pressed="true"><i class="grade g-C">C</i>주의</button>
       <button type="button" class="fbtn" data-f="none" aria-pressed="true"><i class="grade g-none">대기</i>평가 전</button>
     </div>
@@ -286,7 +286,7 @@ dd { margin: 0; min-width: 0; }
     <div class="legend" aria-label="등급 뜻">
       <span><i class="grade g-A">A</i>좋음 · 승률 100% · 수익 +115%</span>
       <span><i class="grade g-B">B</i>보통 · 승률 90% · 수익 +53%</span>
-      <span><i class="grade g-Cp">C+</i>할인 · 승률 74% · 수익 +13%</span>
+      <span><i class="grade g-Cp">C+</i>애매 · 승률 74% · 수익 +13%</span>
       <span><i class="grade g-C">C</i>주의 · 승률 51% · 수익 +0%</span>
     </div>
   </section>
@@ -346,7 +346,7 @@ dd { margin: 0; min-width: 0; }
   const MEANING = {
     A: '좋음 — 과거 A등급 102종목은 승률 100%, 시초가에 팔았을 때 수익 중간값은 +115%였어요.',
     B: '보통 — 과거 B등급 95종목은 승률 90%, 시초가에 팔았을 때 수익 중간값은 +53%였어요.',
-    'C+': '할인 — 공모가가 희망가 하단보다 낮게 정해졌어요. 이런 종목은 과거 27종목 승률 74%, 시초가에 팔았을 때 수익 중간값 +13%였어요. 2026-12-24 뒤 상장 종목부터 붙여요.',
+    'C+': '애매 — 공모가가 희망가 하단보다 낮게 정해졌어요. 이런 종목은 과거 27종목 승률 74%, 시초가에 팔았을 때 수익 중간값 +13%였어요. 2026-12-24 뒤 상장 종목부터 붙여요.',
     C: '주의 — 과거 C등급 41종목은 승률 51%, 시초가에 팔았을 때 수익 중간값은 +0%였어요.',
     철회: '공모 철회 — 회사가 상장을 접었어요. 청약은 열리지 않아요.',
   };
