@@ -221,6 +221,8 @@ def clip_set(fmt, data):
         if u32.OpenClipboard(None):
             break
         time.sleep(0.2)
+    else:  # 못 열고 넘어가면 Ctrl+V 가 옛 클립보드(앞서 보낸 사진)를 붙임: 글 대신 사진이 또 감
+        sys.exit("클립보드를 못 엶. 안 붙임")
     u32.EmptyClipboard()
     u32.SetClipboardData(fmt, h)
     u32.CloseClipboard()
@@ -382,6 +384,7 @@ def send(name, png, msg):
         key(0x0D)
         time.sleep(1)
     print(f"{name}: 전송함")
+    log(f"전송 {' '.join(sys.argv[1:])} | {name}: 사진" + (" + 글" if msg else ""))  # 키를 끝까지 눌렀다는 기록 (도착 확인은 아님). 예약 실행은 화면 출력이 안 남음
 
 
 def log(msg):
