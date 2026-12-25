@@ -33,6 +33,11 @@ assert _c == {"가": {"A", "B"}, "따로": {"A", "B"}, "둘": {"C+"}}, _c
 _cp = [{"name": "제논", "grade": "C+", "sub_start": "2026-12-14", "sub_end": "2026-12-15", "refund": "2026-12-17", "listing": "2026-12-24", "price": 8000}]
 assert kakao_send.has_events("2026-12-24", items=_cp, show={"C+"}) and not kakao_send.has_events("2026-12-24", items=_cp)
 assert kakao_send.sell_msg("2026-12-24", _cp, {"C+"}) and kakao_send.sell_msg("2026-12-24", _cp) is None
+# 주간: C+ 일정이 있는 주만 C+ 방에 A·B 전부 + C+ 한 장, 같은 방의 따로 사진은 뺌
+os.environ["KAKAO_CPLUS"] = "따로"
+_w = lambda d: [(r, len(i), g) for r, i, g in kakao_send.targets("가", _u + _cp, d)]
+assert _w("2026-12-20") == [("가", 6, {"A", "B"}), ("따로", 8, {"A", "B", "C+"})], _w("2026-12-20")
+assert _w("2026-12-27") == _w(None) == [("가", 6, {"A", "B"}), ("따로", 2, {"A", "B"}), ("따로", 8, {"C+"})], _w(None)
 del os.environ["KAKAO_CPLUS"]
 # 한 방이 실패해도 다른 방엔 보냄
 _sent, _argv = [], sys.argv

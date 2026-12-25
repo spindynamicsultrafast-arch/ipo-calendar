@@ -138,9 +138,10 @@ def ours(it, brokers):
     return not it.get("underwriter") or any(u.strip().startswith(tuple(brokers)) for u in (it.get("underwriter") or "").split(","))
 
 
-def targets(to, items):
+def targets(to, items, week_of=None):
     """[(방, 그 방에 보낼 종목, 등급)]. A·B: 주관사가 KAKAO_BROKERS 에 있으면 --to 방들, 아니면 KAKAO_ALT 방.
     C+: KAKAO_CPLUS 방들에 전부 (주관사 안 나눔). 방·증권사 이름은 .env 에 (public 저장소에 안 올림).
+    week_of(주간 미리보기의 기준일): 다음 주에 C+ 일정이 있으면 C+ 방엔 A·B 전부와 C+ 를 한 장에 (사용자 결정 2026-12-25).
     나와의 채팅으로 시험할 땐 안 나눔."""
     if to == ALERT_TO:
         return [(to, items, SHOW)]
@@ -150,7 +151,11 @@ def targets(to, items):
     if not brokers or not alt:  # 빠진 채 보내면 전부 엉뚱한 방으로 감
         sys.exit(".env 에 KAKAO_BROKERS 나 KAKAO_ALT 가 없음. 안 보냄")
     mine = [it for it in items if ours(it, brokers)]
-    return [(r, mine, SHOW) for r in to.split(";")] + [(alt, [it for it in items if not ours(it, brokers)], SHOW)] + cplus
+    rest = [(alt, [it for it in items if not ours(it, brokers)], SHOW)]
+    if week_of and has_events(week_of, week=True, items=items, show={"C+"}):
+        cplus = [(r, its, SHOW | g) for r, its, g in cplus]
+        rest = [t for t in rest if t[0] not in {r for r, _, _ in cplus}]  # 합친 사진에 이미 들어감
+    return [(r, mine, SHOW) for r in to.split(";")] + rest + cplus
 
 
 def sell_msg(day, items=None, show=SHOW):
@@ -352,7 +357,7 @@ def main():
     if "--shot" not in args:
         if k32.WaitForSingleObject(W.HANDLE(k32.CreateMutexW(None, False, "ipo_kakao_send")), 200000) not in (0, 0x80):  # 0x80 = 앞 작업이 풀지 않고 죽음, 잠금은 넘어옴
             sys.exit("다른 알림 전송이 안 끝남. 안 보냄")  # 예약 작업은 5분에 강제 종료라 그 전에 알림
-    for name, items, show in targets(to, page_items()):
+    for name, items, show in targets(to, page_items(), day if week else None):
         msg = sell_msg(day, items, show) if today else None
         if not (msg if today else has_events(day, week, "--at9" in args, items, show)):
             print(f"{name}: {day} 보낼 일정 없음, 안 보냄")
