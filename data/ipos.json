@@ -23,7 +23,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:35"
+  "fetched_at": "2026-12-29T07:17:59"
  },
  "01076240": {
   "name": "비앤비코리아",
@@ -49,7 +49,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:36"
+  "fetched_at": "2026-12-29T07:18:01"
  },
  "01625480": {
   "name": "바이다",
@@ -75,7 +75,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:39"
+  "fetched_at": "2026-12-29T07:18:05"
  },
  "01044092": {
   "name": "이나인페이",
@@ -101,7 +101,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:40"
+  "fetched_at": "2026-12-29T07:18:07"
  },
  "01077540": {
   "name": "씨아이에스케미칼",
@@ -127,7 +127,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:41"
+  "fetched_at": "2026-12-29T07:18:09"
  },
  "01950720": {
   "name": "제논",
@@ -153,7 +153,7 @@
   "retail_ratio": 123.88,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:44"
+  "fetched_at": "2026-12-29T07:18:12"
  },
  "00566418": {
   "name": "엠디에스코리아",
@@ -179,7 +179,7 @@
   "retail_ratio": 1795.57,
   "status": "확정",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:45"
+  "fetched_at": "2026-12-29T07:18:14"
  },
  "01013612": {
   "name": "피지티",
@@ -205,7 +205,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:46",
+  "fetched_at": "2026-12-29T07:18:16",
   "postponed_from": "2026-12-17"
  },
  "01403198": {
@@ -232,7 +232,7 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:49"
+  "fetched_at": "2026-12-29T07:18:21"
  },
  "01912128": {
   "name": "태석광학",
@@ -258,7 +258,7 @@
   "retail_ratio": null,
   "status": "예정",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:50"
+  "fetched_at": "2026-12-29T07:18:22"
  },
  "00208709": {
   "name": "KTE",
@@ -284,6 +284,6 @@
   "retail_ratio": null,
   "status": "철회",
   "dart": "ok",
-  "fetched_at": "2026-12-29T06:44:54"
+  "fetched_at": "2026-12-29T07:18:28"
  }
 }
